@@ -217,7 +217,11 @@ export async function getAudit(params: SearchParams) {
 
 export async function getNotifications() {
   const { supabase } = await getFeedbackContext();
-  const { data, error } = await supabase.from("d3_feedback_reward_notifications").select("id, entity_type, entity_id, event_type, message, read_at, created_at").order("created_at", { ascending: false }).limit(20);
-  if (error) queryError("notifications", error);
-  return data ?? [];
+  const [recent, unread] = await Promise.all([
+    supabase.from("d3_feedback_reward_notifications").select("id, entity_type, entity_id, event_type, message, read_at, created_at").order("created_at", { ascending: false }).limit(20),
+    supabase.from("d3_feedback_reward_notifications").select("id", { count: "exact", head: true }).is("read_at", null),
+  ]);
+  if (recent.error) queryError("notifications", recent.error);
+  if (unread.error) queryError("unread notifications", unread.error);
+  return { items: recent.data ?? [], unreadCount: unread.count ?? 0 };
 }
