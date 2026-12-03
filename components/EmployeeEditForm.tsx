@@ -11,6 +11,7 @@ import { buttonClass, cardClass, inputClass, labelClass } from "@/components/ui/
 import EmployeeEmailField from "@/components/EmployeeEmailField";
 import EmployeeEmailCorrection from "@/components/EmployeeEmailCorrection";
 import { EMPLOYEE_LOCATION_MAX_LENGTH, EMPLOYEE_WORK_LOCATIONS, EMPLOYEE_NAME_MAX_LENGTH, EMPLOYEE_PHONE_MAX_DIGITS, EMPLOYEE_PHONE_MAX_LENGTH, allowsLimitedInput, allowsLimitedPhoneInput, employeeEmailForSave, exceedsEmployeeFieldLimit, hasEmployeeNameLetter, hasValidEmployeeNameFormat, isEmployeeWorkLocation, isValidIndonesianPhone } from "@/utils/employee-profile-validation";
+import DatePicker from "@/components/ui/DatePicker";
 
 interface EmployeeEditFormProps {
   employee: EmployeeProfile;
@@ -378,7 +379,7 @@ export default function EmployeeEditForm({ employee, departments, positions, can
               {legacyPhoneNeedsReview && <span id="employee-phone-review" className="mt-1 block text-xs text-red-700" role="status">{language === "id" ? "Nomor telepon lama perlu ditinjau karena formatnya tidak sesuai. Perbaiki sebelum menyimpan perubahan." : "Review this existing phone number because its format is invalid. Correct it before saving changes."}</span>}
               {showLimitNotice("phone")}
             </label>
-            <label className="block"><span className={labelClass}>{copy.joinDate}</span><input className={fieldClassName(false)} type="date" value={employee.join_date?.slice(0, 10) ?? ""} disabled /><span className="mt-1 block text-xs font-normal text-slate-500">{copy.fromB2}</span></label>
+            <label className="block"><span className={labelClass}>{copy.joinDate}</span><DatePicker triggerClassName={fieldClassName(false)} ariaLabel={copy.joinDate} value={employee.join_date?.slice(0, 10) ?? ""} disabled /><span className="mt-1 block text-xs font-normal text-slate-500">{copy.fromB2}</span></label>
           </div>
         </section>
         <section className={`mt-6 p-5 sm:p-6 ${cardClass}`}>

@@ -27,6 +27,7 @@ import Select from "@/components/ui/Select";
 import { PageSkeleton, SkeletonPanel, SkeletonTableRows } from "@/components/hrms/Skeleton";
 import { canChangeTicketStatus, countStatusStepsBack, MAX_TICKET_STATUS_STEPS_BACK, nextTicketStatuses, type TicketStatus } from "@/lib/ticket-status";
 import { badgeClass, buttonClass, cardClass, iconButtonClass, inputClass, labelClass, modalClass, pageTitleClass, searchInputClass, segmentedClass, tableClass, type BadgeTone, pageBgClass, pageContainerClass } from "@/components/ui/styles";
+import DatePicker from "@/components/ui/DatePicker";
 
 type ViewRole = "manager" | "employee";
 type AppRole = "EMPLOYEE" | "HR" | "MANAGER";
@@ -231,7 +232,7 @@ function DateTimeField({ id, initialValue, minDate, maxDate, disabled, onChange 
   const controlClass = `${compactControlClass} tabular-nums`;
   return (
     <div className="flex min-w-0 flex-1 items-center gap-1.5">
-      <input id={id} type="date" aria-label={labels.date} disabled={disabled} defaultValue={initial.date} min={minDate} max={maxDate} onChange={(event) => update({ date: event.target.value, isDateIncomplete: event.target.validity.badInput })} className={`${controlClass} min-w-0 flex-1`} />
+      <DatePicker id={id} ariaLabel={labels.date} disabled={disabled} defaultValue={initial.date} min={minDate} max={maxDate} onChange={(next) => update({ date: next, isDateIncomplete: false })} className="min-w-0 flex-1" triggerClassName={`${controlClass} w-full`} />
       <TimeSelect ariaLabel={labels.hour} disabled={disabled} value={parts.hour} options={HOUR_OPTIONS} onChange={(hour) => update({ hour })} className={controlClass} />
       <span aria-hidden="true" className="text-xs font-bold text-slate-500">{language === "id" ? "." : ":"}</span>
       <TimeSelect ariaLabel={labels.minute} disabled={disabled} value={parts.minute} options={MINUTE_OPTIONS} onChange={(minute) => update({ minute })} className={controlClass} />
