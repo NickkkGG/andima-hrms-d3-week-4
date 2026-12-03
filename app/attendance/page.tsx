@@ -1,6 +1,6 @@
 'use client'
 
-import { ATTENDANCE_LIMITS, EARLIEST_DATE, endOfMonthIsoDate, localIsoDate, SEARCH_MAX_LENGTH } from '@/lib/input-limits'
+import { ATTENDANCE_LIMITS, EARLIEST_DATE, localIsoDate, SEARCH_MAX_LENGTH, shiftLocalIsoDate } from '@/lib/input-limits'
 import Select from '@/components/ui/Select'
 import DatePicker from '@/components/ui/DatePicker'
 import { useEffect, useState, useMemo } from 'react'
@@ -420,6 +420,14 @@ export default function AttendancePageUI() {
   async function handleCreateClosing(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (appRole === 'EMPLOYEE' || !viewerB2RegisterId || !closingStart || !closingEnd || closingStart > closingEnd) return
+    // A closed day rejects every clock-in and clock-out on it, so only days that
+    // are already over can be closed. Closing today or a future day locked
+    // employees out of attendance (3 and 5 Dec 2026).
+    if (closingEnd > latestClosableDate()) {
+      setActionMessage({ type: 'error', text: language === 'id' ? 'Periode hanya bisa ditutup sampai kemarin. Hari ini dan hari yang belum lewat masih dipakai untuk presensi.' : 'A period can only be closed up to yesterday. Today and future days are still open for attendance.' })
+      setTimeout(() => setActionMessage(null), 4000)
+      return
+    }
 
     setIsClosingSaving(true)
     const supabase = createClient()
@@ -1018,6 +1026,11 @@ export default function AttendancePageUI() {
 
 type AttendancePanelCopy = Record<string, string>
 
+// Last day HR may close: yesterday in the user's calendar.
+function latestClosableDate() {
+  return shiftLocalIsoDate(-1)
+}
+
 // Stored audit action codes (d3_attendance_audit_log.action) shown by name.
 const attendanceAuditActionLabels: Record<string, { id: string; en: string }> = {
   ATTENDANCE_CREATED: { id: 'Presensi dibuat', en: 'Attendance created' },
@@ -1111,5 +1124,5 @@ function AttendanceClosingPanel({ closings, copy, dateFrom, dateTo, searchQuery,
 
   const closingPaging = useTablePaging(visibleClosings, `${dateFrom}|${dateTo}|${searchQuery}`)
   const closingListAreaAttach = useStableTableHeight({ pageSize: closingPaging.pageSize, rowCount: closingPaging.pageItems.length, ready: true, fallbackRowHeight: 73, mode: 'grid' })
-  return <div className={`${pageContainerClass} grid gap-5 py-6 xl:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]`}><form onSubmit={onSubmit} className={`h-fit p-5 ${cardClass}`}><div className="flex items-center gap-2"><LockKeyhole size={17} className="text-blue-600" /><h2 className="text-sm font-bold text-slate-900">{copy.closePeriod}</h2></div><div className="mt-4 grid gap-3 sm:grid-cols-2"><label className="grid gap-1.5 text-xs font-semibold text-slate-700">{copy.periodStart}<DatePicker required name="period_start" ariaLabel={copy.periodStart} triggerClassName={inputClass('font-normal')} min={EARLIEST_DATE} max={closingEnd || endOfMonthIsoDate()} value={closingStart} onChange={onStartChange} /></label><label className="grid gap-1.5 text-xs font-semibold text-slate-700">{copy.periodEnd}<DatePicker required name="period_end" ariaLabel={copy.periodEnd} triggerClassName={inputClass('font-normal')} min={closingStart || EARLIEST_DATE} max={endOfMonthIsoDate()} value={closingEnd} onChange={onEndChange} /></label></div><label className="mt-3 grid gap-1.5 text-xs font-semibold text-slate-700">{copy.reason}<textarea maxLength={ATTENDANCE_LIMITS.closingReasonMax} value={closingReason} onChange={(event) => onReasonChange(event.target.value)} className={inputClass('min-h-20 resize-y font-normal')} /></label><button disabled={isSaving} className={buttonClass('primary', 'md', 'mt-4')}><LockKeyhole size={14} />{isSaving ? copy.sending : copy.closePeriod}</button></form><section className={`overflow-hidden ${cardClass}`}><div className="border-b border-slate-100 px-5 py-4"><h2 className="text-sm font-bold text-slate-900">{copy.closingTab}</h2><p className="mt-1 text-xs text-slate-500">{visibleClosings.length} {copy.recorded}</p></div><div ref={closingListAreaAttach} className="flex flex-col">{visibleClosings.length === 0 ? <div className="flex min-h-[220px] flex-1 items-center justify-center p-6 text-center text-xs font-medium text-slate-500">{closings.length === 0 ? copy.closingEmpty : copy.noResults}</div> : <div data-stable-grid className="divide-y divide-slate-100">{closingPaging.pageItems.map((closing) => <article key={closing.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4"><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2 text-sm font-bold text-slate-900"><span>{closing.period_start} – {closing.period_end}</span></div><p className="mt-1 text-xs text-slate-500">{closing.status === 'CLOSED' ? copy.closedAt : copy.reopenedAt}: {formatAttendanceAuditDate(closing.status === 'CLOSED' ? closing.closed_at : closing.reopened_at ?? closing.closed_at, language)}</p>{closing.reason && <p className={`mt-1 text-xs text-slate-600 ${longNoteClass}`}>{closing.reason}</p>}</div></article>)}</div>}</div><TablePagination page={closingPaging.page} pageSize={closingPaging.pageSize} totalItems={visibleClosings.length} onPageChange={closingPaging.setPage} onPageSizeChange={closingPaging.setPageSize} /></section></div>
+  return <div className={`${pageContainerClass} grid gap-5 py-6 xl:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]`}><form onSubmit={onSubmit} className={`h-fit p-5 ${cardClass}`}><div className="flex items-center gap-2"><LockKeyhole size={17} className="text-blue-600" /><h2 className="text-sm font-bold text-slate-900">{copy.closePeriod}</h2></div><div className="mt-4 grid gap-3 sm:grid-cols-2"><label className="grid gap-1.5 text-xs font-semibold text-slate-700">{copy.periodStart}<DatePicker required name="period_start" ariaLabel={copy.periodStart} triggerClassName={inputClass('font-normal')} min={EARLIEST_DATE} max={closingEnd || latestClosableDate()} value={closingStart} onChange={onStartChange} /></label><label className="grid gap-1.5 text-xs font-semibold text-slate-700">{copy.periodEnd}<DatePicker required name="period_end" ariaLabel={copy.periodEnd} triggerClassName={inputClass('font-normal')} min={closingStart || EARLIEST_DATE} max={latestClosableDate()} value={closingEnd} onChange={onEndChange} /></label></div><label className="mt-3 grid gap-1.5 text-xs font-semibold text-slate-700">{copy.reason}<textarea maxLength={ATTENDANCE_LIMITS.closingReasonMax} value={closingReason} onChange={(event) => onReasonChange(event.target.value)} className={inputClass('min-h-20 resize-y font-normal')} /></label><button disabled={isSaving} className={buttonClass('primary', 'md', 'mt-4')}><LockKeyhole size={14} />{isSaving ? copy.sending : copy.closePeriod}</button></form><section className={`overflow-hidden ${cardClass}`}><div className="border-b border-slate-100 px-5 py-4"><h2 className="text-sm font-bold text-slate-900">{copy.closingTab}</h2><p className="mt-1 text-xs text-slate-500">{visibleClosings.length} {copy.recorded}</p></div><div ref={closingListAreaAttach} className="flex flex-col">{visibleClosings.length === 0 ? <div className="flex min-h-[220px] flex-1 items-center justify-center p-6 text-center text-xs font-medium text-slate-500">{closings.length === 0 ? copy.closingEmpty : copy.noResults}</div> : <div data-stable-grid className="divide-y divide-slate-100">{closingPaging.pageItems.map((closing) => <article key={closing.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4"><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2 text-sm font-bold text-slate-900"><span>{closing.period_start} – {closing.period_end}</span></div><p className="mt-1 text-xs text-slate-500">{closing.status === 'CLOSED' ? copy.closedAt : copy.reopenedAt}: {formatAttendanceAuditDate(closing.status === 'CLOSED' ? closing.closed_at : closing.reopened_at ?? closing.closed_at, language)}</p>{closing.reason && <p className={`mt-1 text-xs text-slate-600 ${longNoteClass}`}>{closing.reason}</p>}</div></article>)}</div>}</div><TablePagination page={closingPaging.page} pageSize={closingPaging.pageSize} totalItems={visibleClosings.length} onPageChange={closingPaging.setPage} onPageSizeChange={closingPaging.setPageSize} /></section></div>
 }

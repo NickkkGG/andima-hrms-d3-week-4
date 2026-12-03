@@ -3,6 +3,7 @@ import "server-only";
 import { cache } from "react";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
+import { currentD3EmployeeId } from "@/lib/d3-employee-id";
 import type { AuditEntry, EmployeeIdentity, Feedback, OrganizationAccess, Reward } from "@/types/feedback-reward";
 
 export type SearchParams = Record<string, string | string[] | undefined>;
@@ -32,23 +33,23 @@ export const getFeedbackContext = cache(async () => {
 
   const [accessResult, employeeResult] = await Promise.all([
     supabase.from("b2_register").select("app_role").eq("auth_user_id", user.id).eq("is_active", true).maybeSingle<OrganizationAccess>(),
-    supabase.rpc("d3_current_legacy_employee_uuid"),
+    currentD3EmployeeId(supabase, user.id),
   ]);
   const { data: access, error } = accessResult;
 
   if (error) queryError("access", error);
   if (!access || !roles.includes(access.app_role)) notFound();
 
-  const { data: legacyEmployeeId, error: legacyEmployeeError } = employeeResult;
+  const { data: d3EmployeeId, error: employeeIdError } = employeeResult;
 
-  if (legacyEmployeeError || !legacyEmployeeId) {
-    queryError("legacy employee compatibility", legacyEmployeeError ?? { message: "B2 account does not have a D3 operational record yet." });
+  if (employeeIdError || !d3EmployeeId) {
+    queryError("d3 employee mapping", employeeIdError ?? { message: "B2 account does not have a D3 operational record yet." });
   }
 
   return {
     supabase,
     user,
-    access: { ...access, employee_id: legacyEmployeeId },
+    access: { ...access, employee_id: d3EmployeeId },
     canCreate: access.app_role !== "EMPLOYEE",
   };
 });

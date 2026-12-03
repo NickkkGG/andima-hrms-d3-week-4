@@ -16,6 +16,7 @@ import {
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/utils/supabase/client";
+import { currentD3EmployeeId } from "@/lib/d3-employee-id";
 import AppHeader from "@/components/AppHeader";
 import { TicketNotificationButton, TicketNotificationPanel, useDismiss } from "@/components/TicketNotificationBell";
 import { buildTicketNotifications, readTicketNotificationIds, writeTicketNotificationIds } from "@/lib/ticket-notifications";
@@ -445,17 +446,17 @@ export default function EmployeeReportTicketPage() {
           return;
         }
 
-        const [{ data: access, error: accessError }, { data: legacyEmployeeId, error: legacyEmployeeError }] = await Promise.all([
+        const [{ data: access, error: accessError }, { data: d3EmployeeId, error: employeeIdError }] = await Promise.all([
           supabase
             .from("b2_register")
             .select("app_role, full_name")
             .eq("auth_user_id", userData.user.id)
             .eq("is_active", true)
             .maybeSingle(),
-          supabase.rpc("d3_current_legacy_employee_uuid"),
+          currentD3EmployeeId(supabase, userData.user.id),
         ]);
 
-        if (accessError || legacyEmployeeError || !access || !legacyEmployeeId) {
+        if (accessError || employeeIdError || !access || !d3EmployeeId) {
           if (isMounted) showNotice(copy.accessUnavailable);
           return;
         }
@@ -468,10 +469,10 @@ export default function EmployeeReportTicketPage() {
         setViewerName(accountName);
         setAppRole(role);
         setViewRole(role === "EMPLOYEE" ? "employee" : "manager");
-        setViewerEmployeeId(legacyEmployeeId);
+        setViewerEmployeeId(d3EmployeeId);
         setReadNotificationIds(readTicketNotificationIds(userData.user.id));
         setAuthUserId(userData.user.id);
-        await loadTickets(legacyEmployeeId, accountName);
+        await loadTickets(d3EmployeeId, accountName);
       } catch {
         if (isMounted) showNotice(copy.accessUnavailable);
       } finally {
