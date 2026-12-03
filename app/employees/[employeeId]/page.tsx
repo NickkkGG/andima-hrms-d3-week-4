@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ExternalLink, Link2, Mail, MapPin, Phone } from "lucide-react";
-import EmployeeDirectoryVisibilityButton from "@/components/EmployeeDirectoryVisibilityButton";
 import HrmsShell from "@/components/hrms/HrmsShell";
 import HrmsStatusPill from "@/components/hrms/HrmsStatusPill";
 import type {
@@ -244,17 +243,13 @@ export default async function EmployeeProfilePage({ params }: EmployeeProfilePag
     });
   }
 
-  const { data: contact } = d3Employee?.id
-    ? await supabase.from("d3_employee").select("contact_email").eq("id", d3Employee.id).maybeSingle().returns<{ contact_email: string | null }>()
-    : { data: null };
-
   const employee: EmployeeProfile = {
     id: d3Employee?.id ?? b2Employee.id,
     b2_register_id: b2Employee.id,
     d3_employee_id: d3Employee?.id ?? null,
     employee_id: b2Employee.employee_id,
     full_name: b2Employee.full_name,
-    email: contact?.contact_email ?? b2Employee.email,
+    email: b2Employee.email,
     phone: b2Employee.phone,
     identity_type: d3Employee?.identity_type ?? null,
     identity_number: d3Employee?.identity_number ?? null,
@@ -268,21 +263,6 @@ export default async function EmployeeProfilePage({ params }: EmployeeProfilePag
     tenure_years: d3Employee?.tenure_years ?? null,
     tenure_months: d3Employee?.tenure_months ?? null,
   };
-
-  let isHiddenFromDirectory = false;
-  if (canManageEmployees && employee.d3_employee_id) {
-    const { data: visibility, error: visibilityError } = await supabase
-      .from("d3_employee_directory_hidden")
-      .select("employee_id")
-      .eq("employee_id", employee.d3_employee_id ?? "")
-      .maybeSingle();
-
-    if (visibilityError) {
-      logRelatedQueryError("d3_employee_directory_hidden", visibilityError);
-    } else {
-      isHiddenFromDirectory = Boolean(visibility);
-    }
-  }
 
   const d3EmployeeId = employee.d3_employee_id;
   const b2RegisterId = employee.b2_register_id;
@@ -382,16 +362,18 @@ export default async function EmployeeProfilePage({ params }: EmployeeProfilePag
           </div>
           {canManageEmployees && (
             <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-end">
-              <Link className={buttonClass("secondary")} href={`/employees/${encodeURIComponent(employee.employee_id)}/edit`}>
+              {!["RESIGNED", "TERMINATED"].includes(employee.employment_status ?? "") && <Link className={buttonClass("secondary")} href={`/employees/${encodeURIComponent(employee.employee_id)}/edit`}>
                 {copy.edit}
-              </Link>
+              </Link>}
               <Link className={buttonClass("primary")} href={`/employees/${encodeURIComponent(employee.employee_id)}/status`}>
                 {copy.status}
               </Link>
-              {employee.d3_employee_id && <EmployeeDirectoryVisibilityButton employeeUuid={employee.d3_employee_id} initiallyHidden={isHiddenFromDirectory} />}
+
             </div>
           )}
         </div>
+
+        {canManageEmployees && ["RESIGNED", "TERMINATED"].includes(employee.employment_status ?? "") && <p className="text-sm text-slate-600"><LocalizedText id="Profil tidak dapat diedit karena pegawai sudah tidak aktif." en="This profile cannot be edited because the employee has left." /></p>}
 
         <header className={`p-6 sm:p-8 ${cardClass}`}>
           <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">

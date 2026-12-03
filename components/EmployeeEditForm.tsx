@@ -9,7 +9,6 @@ import { updateEmployeeProfile } from "@/app/employees/actions";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
 import { buttonClass, cardClass, inputClass, labelClass } from "@/components/ui/styles";
 import EmployeeEmailField from "@/components/EmployeeEmailField";
-import EmployeeEmailCorrection from "@/components/EmployeeEmailCorrection";
 import { EMPLOYEE_LOCATION_MAX_LENGTH, EMPLOYEE_WORK_LOCATIONS, EMPLOYEE_NAME_MAX_LENGTH, EMPLOYEE_PHONE_MAX_DIGITS, EMPLOYEE_PHONE_MAX_LENGTH, allowsLimitedInput, allowsLimitedPhoneInput, employeeEmailForSave, exceedsEmployeeFieldLimit, hasEmployeeNameLetter, hasValidEmployeeNameFormat, isEmployeeWorkLocation, isValidIndonesianPhone } from "@/utils/employee-profile-validation";
 import DatePicker from "@/components/ui/DatePicker";
 
@@ -289,7 +288,9 @@ export default function EmployeeEditForm({ employee, departments, positions }: E
       const result = await updateEmployeeProfile(employee.b2_register_id, formData);
 
       if (!result.employeeId) {
-        if (result.errorCode === "42501") {
+        if (result.errorCode === "PROFILE_FINAL") {
+          setErrorMessage(language === "id" ? "Profil tidak dapat diedit karena pegawai sudah tidak aktif." : "This profile cannot be edited because the employee has left.");
+        } else if (result.errorCode === "42501") {
           setErrorMessage(copy.unauthorized);
         } else if (result.errorCode === "23505") {
           setErrorMessage(copy.duplicateEmail);
@@ -349,7 +350,6 @@ export default function EmployeeEditForm({ employee, departments, positions }: E
             <label className="block"><span className={labelClass}>{language === "id" ? "ID Pegawai" : "Employee ID"}</span><input className={fieldClassName(false)} value={employee.employee_id} disabled /><span className="mt-1 block text-xs font-normal text-slate-500">{copy.fromB2}</span></label>
             <div>
               <EmployeeEmailField id="employee-email" value={formData.email} existingEmail={employee.email} language={language} readOnly onChange={() => {}} />
-              <EmployeeEmailCorrection b2RegisterId={employee.b2_register_id} currentEmail={formData.email} language={language} onCorrected={(email) => setFormData((current) => ({ ...current, email }))} />
             </div>
             <label className="block">
               <span className={labelClass}>{copy.phone}</span>

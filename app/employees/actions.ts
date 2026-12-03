@@ -129,8 +129,9 @@ export async function updateEmployeeProfile(b2RegisterId: string, input: Employe
   const { supabase, user } = await requireHr();
   if (!user) return { errorCode: "42501" };
   const { data: current, error: lookupError } = await supabase.from("b2_register")
-    .select("email, full_name").eq("id", b2RegisterId).eq("is_active", true).maybeSingle().returns<{ email: string | null; full_name: string | null }>();
+    .select("email, full_name, employment_status").eq("id", b2RegisterId).eq("is_active", true).maybeSingle().returns<{ email: string | null; full_name: string | null; employment_status: string | null }>();
   if (lookupError || !current) return { errorCode: lookupError?.code ?? "P0002" };
+  if (["RESIGNED", "TERMINATED"].includes((current.employment_status ?? "").trim().toUpperCase())) return { errorCode: "PROFILE_FINAL" };
   if (!isEmployeeWorkLocation(input.workLocation)) {
     const { data: source, error: sourceError } = await supabase.from("d3_b2_employee_sources")
       .select("employee_id").eq("b2_register_id", b2RegisterId).maybeSingle().returns<{ employee_id: string }>();
@@ -148,28 +149,7 @@ export async function updateEmployeeProfile(b2RegisterId: string, input: Employe
     p_phone: input.phone.trim() || null, p_position_id: input.positionId,
     p_department_id: input.departmentId, p_work_location: input.workLocation.trim(),
   }).maybeSingle().returns<{ employee_id: string }>();
-  if (error || !data) return { errorCode: error?.code ?? "UNKNOWN" };
-  return { employeeId: data.employee_id };
-}
-
-export async function correctEmployeeEmail(b2RegisterId: string, oldEmail: string, newEmail: string): Promise<EmployeeWriteResult> {
-  if (!isUuid(b2RegisterId)) return { errorCode: "22023" };
-  const { supabase, user } = await requireHr();
-  if (!user) return { errorCode: "42501" };
-  const email = employeeEmailForSave(newEmail);
-  if (!email) return { errorCode: "EMAIL_DOMAIN" };
-  if (email.toLowerCase() === oldEmail.trim().toLowerCase()) return { errorCode: "EMAIL_UNCHANGED" };
-  // This dedicated RPC must atomically verify the B2-to-Auth mapping, check
-  // duplicates, update all linked records, and audit the result. Never fall
-  // back to the profile RPC when the database has not installed it.
-  const { data, error } = await supabase.rpc("d3_update_contact_email", {
-    p_b2_register_id: b2RegisterId, p_email: email,
-  }).maybeSingle().returns<{ employee_id: string }>();
-  if (error || !data) {
-    if (error?.code === "PGRST202" || error?.code === "42883") return { errorCode: "EMAIL_CORRECTION_UNAVAILABLE" };
-    return { errorCode: error?.code ?? "UNKNOWN" };
-  }
-  revalidatePath(`/employees/${encodeURIComponent(data.employee_id)}`);
+  if (error || !data) return { errorCode: error?.code === "P0001" ? "PROFILE_FINAL" : error?.code ?? "UNKNOWN" };
   return { employeeId: data.employee_id };
 }
 

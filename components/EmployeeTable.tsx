@@ -49,7 +49,10 @@ export default function EmployeeTable({ employees, summary, reviewEmployeeIds }:
       return [employee.full_name, employee.employee_id, employee.department_name, employee.position_title]
         .filter((value): value is string => Boolean(value))
         .some((value) => value.toLowerCase().includes(normalizedQuery));
-    });
+    }).sort((left, right) =>
+      left.full_name.trim().localeCompare(right.full_name.trim(), "id", { sensitivity: "base" }) ||
+      left.employee_id.localeCompare(right.employee_id, "id", { sensitivity: "base" })
+    );
   }, [employees, searchQuery, selectedDepartment, reviewOnly, reviewEmployeeIds]);
   const totalPages = Math.max(1, Math.ceil(visibleEmployees.length / pageSize));
   const currentPage = Math.min(page, totalPages);

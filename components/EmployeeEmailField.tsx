@@ -22,7 +22,7 @@ export default function EmployeeEmailField({ id, value, existingEmail, language,
   const tooLong = !isLegacy && !isUnchanged && new TextEncoder().encode(localPart.trim()).length > EMPLOYEE_EMAIL_LOCAL_PART_MAX_BYTES;
   const hasError = invalid || invalidDomain || tooLong;
   const hint = readOnly
-    ? language === "id" ? "Gunakan Perbaiki email untuk mengubah email kontak profil. Email login tetap sama." : "Use Correct email to change the profile contact email. The login email stays the same."
+    ? language === "id" ? "Email dikelola melalui B2 dan tidak dapat diubah di sini." : "Email is managed through B2 and cannot be changed here."
     : isLegacy
     ? language === "id" ? "Email ini dikelola melalui B2 dan tetap digunakan apa adanya." : "This email is managed through B2 and remains unchanged."
     : language === "id" ? "Masukkan bagian sebelum @andima.co.id, maksimal 64 karakter." : "Enter the part before @andima.co.id, up to 64 characters.";
