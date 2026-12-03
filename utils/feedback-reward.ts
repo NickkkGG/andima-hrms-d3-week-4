@@ -151,7 +151,7 @@ export async function getRecords(kind: "feedback" | "reward", params: SearchPara
   // Only require a matching employee relation when actually searching.
   const searchFields = search ? feedbackFields.replace("d3_employee_feedback_employee_id_fkey(", "d3_employee_feedback_employee_id_fkey!inner(") : feedbackFields;
   if (kind === "feedback") query = supabase.from("d3_employee_feedback").select(searchFields, { count: "exact" }).order("date", { ascending: false }).order("id", { ascending: false });
-  else query = supabase.from("d3_employee_rewards").select(rewardFields, { count: "exact" }).order("date", { ascending: false }).order("id", { ascending: false });
+  else query = supabase.from("d3_employee_rewards").select(search ? rewardFields.replace("d3_employee_rewards_employee_id_fkey(", "d3_employee_rewards_employee_id_fkey!inner(") : rewardFields, { count: "exact" }).order("date", { ascending: false }).order("id", { ascending: false });
   query = query.in("employee_id", b2EmployeeIds);
   if (access.app_role === "EMPLOYEE") query = query.eq("employee_id", access.employee_id);
   if (bounds) query = query.gte("date", bounds.start).lt("date", bounds.end);
@@ -164,6 +164,11 @@ export async function getRecords(kind: "feedback" | "reward", params: SearchPara
   const dateTo = param(params, "date_to");
   if (/^\d{4}-\d{2}-\d{2}$/.test(dateFrom)) query = query.gte("date", dateFrom);
   if (/^\d{4}-\d{2}-\d{2}$/.test(dateTo)) query = query.lte("date", dateTo);
+  const employeeId = param(params, "employee_id");
+  if (employeeId) {
+    if (!b2EmployeeIds.includes(employeeId)) return { records: [], count: 0, page, pageSize };
+    query = query.eq("employee_id", employeeId);
+  }
   if (kind === "feedback") {
     const feedbackType = param(params, "feedback_type");
     const followUpStatus = param(params, "follow_up_status");
@@ -171,14 +176,9 @@ export async function getRecords(kind: "feedback" | "reward", params: SearchPara
     if (followUpStatus) query = query.eq("follow_up_status", followUpStatus);
   }
   if (kind === "reward") {
-    const employeeId = param(params, "employee_id");
     const rewardType = param(params, "reward_type");
     const status = param(params, "status");
     const proposedBy = param(params, "proposed_by");
-    if (employeeId) {
-      if (!b2EmployeeIds.includes(employeeId)) return { records: [], count: 0, page, pageSize };
-      query = query.eq("employee_id", employeeId);
-    }
     if (rewardType) query = query.eq("reward_type", rewardType);
     if (status) query = query.eq("status", status);
     if (proposedBy) query = query.eq("proposed_by", proposedBy);
