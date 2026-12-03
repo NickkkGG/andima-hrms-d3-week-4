@@ -5,8 +5,23 @@ import { useLanguage } from "@/components/i18n/LanguageProvider";
 import Select from "@/components/ui/Select";
 import { pageList, paginationClass as p } from "@/components/ui/pagination";
 
-export const TABLE_PAGE_SIZES = [10, 20, 50, 100, 150] as const;
+// Rows per page. Capped at 25: the tables keep the height of a full page (see
+// useStableTableHeight), and more rows than that no longer fit on one screen.
+export const TABLE_PAGE_SIZES = [10, 15, 20, 25] as const;
 export const DEFAULT_TABLE_PAGE_SIZE = TABLE_PAGE_SIZES[0];
+
+// Only the sizes that change something for this many rows: every size below
+// the row count, plus the first size that shows all rows at once. The size in
+// use stays in the list even if a filter has since reduced the rows.
+export function pageSizeOptions(totalItems: number, current: number) {
+  const sizes: number[] = [];
+  for (const size of TABLE_PAGE_SIZES) {
+    sizes.push(size);
+    if (size >= totalItems) break;
+  }
+  if (!sizes.includes(current)) sizes.push(current);
+  return sizes.sort((a, b) => a - b);
+}
 
 type TablePaginationProps = {
   page: number;
@@ -28,6 +43,7 @@ export default function TablePagination({ page, pageSize, totalItems, onPageChan
   const currentPage = Math.min(Math.max(page, 1), totalPages);
   const isFirst = currentPage === 1;
   const isLast = currentPage === totalPages;
+  const sizes = pageSizeOptions(totalItems, pageSize);
 
   return (
     <div className="border-t border-slate-200 bg-slate-50/70 p-3">
@@ -45,8 +61,9 @@ export default function TablePagination({ page, pageSize, totalItems, onPageChan
               className="w-20"
               ariaLabel={isId ? "Jumlah baris per halaman" : "Rows per page"}
               value={String(pageSize)}
+              disabled={sizes.length < 2}
               onChange={(next) => onPageSizeChange(Number(next))}
-              options={TABLE_PAGE_SIZES.map((size) => ({ value: String(size), label: String(size) }))}
+              options={sizes.map((size) => ({ value: String(size), label: String(size) }))}
             />
           </div>
         </div>

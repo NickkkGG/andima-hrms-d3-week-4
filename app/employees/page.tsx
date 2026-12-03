@@ -161,7 +161,7 @@ export default async function EmployeesPage() {
     <HrmsShell userEmail={user.email} userRole={userRole}>
       <section className={shellContentClass}>
         <header className="mb-6 flex items-start justify-between gap-4">
-          <div><p className={pageTitleClass.eyebrow}>{copy.eyebrow}</p><h1 className={`mt-1 ${pageTitleClass.title}`}>{copy.directory}</h1><p className={`max-w-2xl ${pageTitleClass.subtitle}`}>{copy.description}</p></div>
+          <div><h1 className={pageTitleClass.title}>{copy.directory}</h1><p className={`max-w-2xl ${pageTitleClass.subtitle}`}>{copy.description}</p></div>
         </header>
 
         <div className={`flex min-h-[104px] items-center gap-4 px-5 py-4 sm:px-6 ${cardClass}`}>

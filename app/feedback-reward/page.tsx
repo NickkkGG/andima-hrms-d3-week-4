@@ -61,7 +61,7 @@ export default async function FeedbackRewardPage({ searchParams }: { searchParam
   return (
     <section className="space-y-5">
       <FeedbackRewardHeader
-        eyebrow={copy.eyebrow}
+       
         title={canCreate ? copy.title : copy.employeeTitle}
         description={canCreate ? copy.desc : copy.employeeDesc}
         action={canCreate ? <Link href="/feedback-reward/audit" className={buttonClass("secondary")}><History size={16} />{copy.audit}</Link> : undefined}

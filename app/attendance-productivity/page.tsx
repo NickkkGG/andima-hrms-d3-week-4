@@ -17,6 +17,7 @@ import AppHeader from "@/components/AppHeader";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
 import LocationMapPreview from "@/components/attendance/LocationMapPreview";
 import TablePagination, { DEFAULT_TABLE_PAGE_SIZE } from "@/components/hrms/TablePagination";
+import { useStableTableHeight } from "@/components/hrms/useStableTableHeight";
 import { badgeClass, cardClass, inputClass, labelClass, pageTitleClass, searchInputClass, tableClass, type BadgeTone, pageBgClass, pageContainerClass } from "@/components/ui/styles";
 
 // Small caption above a card title or stat value.
@@ -327,6 +328,7 @@ export default function AttendanceProductivityPage() {
   const totalPages = Math.max(1, Math.ceil(filteredData.length / tablePageSize));
   const currentPage = Math.min(tablePage, totalPages);
   const paginatedData = filteredData.slice((currentPage - 1) * tablePageSize, currentPage * tablePageSize);
+  const tableAreaAttach = useStableTableHeight({ pageSize: tablePageSize, rowCount: paginatedData.length, ready: !loading, fallbackRowHeight: 69 });
 
   const summary = useMemo(() => {
     const present = filteredData.filter(
@@ -634,10 +636,11 @@ export default function AttendanceProductivityPage() {
               </div>
             </div>
 
+            <div ref={tableAreaAttach} className="flex flex-col">
             {loading ? (
-              <SkeletonTable rows={8} columns={6} />
+              <SkeletonTable rows={tablePageSize} columns={6} />
             ) : filteredData.length === 0 ? (
-              <div className="flex min-h-[250px] items-center justify-center p-6 text-center">
+              <div className="flex min-h-[250px] flex-1 items-center justify-center p-6 text-center">
                 <div>
                   <CalendarDays
                     size={32}
@@ -740,6 +743,7 @@ export default function AttendanceProductivityPage() {
                 </table>
               </div>
             )}
+            </div>
             <TablePagination page={currentPage} pageSize={tablePageSize} totalItems={filteredData.length} onPageChange={setTablePage} onPageSizeChange={(size) => { setTablePageSize(size); setTablePage(1); }} />
           </div>
 
