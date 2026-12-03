@@ -39,6 +39,7 @@ export default function Select({
   disabled = false,
   placeholder,
   ariaLabel,
+  ariaDescribedBy,
   id,
   invalid = false,
   size = "md",
@@ -56,6 +57,7 @@ export default function Select({
   disabled?: boolean;
   placeholder?: ReactNode;
   ariaLabel?: string;
+  ariaDescribedBy?: string;
   id?: string;
   invalid?: boolean;
   size?: keyof typeof sizeClass;
@@ -206,6 +208,7 @@ export default function Select({
         id={triggerId}
         type="button"
         aria-label={ariaLabel}
+        aria-describedby={ariaDescribedBy}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={open ? listId : undefined}

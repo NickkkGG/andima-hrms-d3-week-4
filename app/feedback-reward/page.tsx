@@ -1,6 +1,4 @@
 import Link from "next/link";
-import { Suspense } from "react";
-import { SkeletonBlock, SkeletonStatCards } from "@/components/hrms/Skeleton";
 import { redirect } from "next/navigation";
 import { ArrowRight, Gift, History, MessageSquarePlus } from "lucide-react";
 import { FeedbackMetric, FeedbackPagination, FeedbackRewardHeader, FeedbackRewardTabs } from "@/components/feedback-reward/FeedbackRewardChrome";
@@ -69,9 +67,11 @@ export default async function FeedbackRewardPage({ searchParams }: { searchParam
         action={canCreate ? <Link href="/feedback-reward/audit" className={buttonClass("secondary")}><History size={16} />{copy.audit}</Link> : undefined}
       />
       <FeedbackRewardTabs active="overview" />
-      <Suspense fallback={<div role="status" aria-busy="true" className="space-y-5"><span className="sr-only"><LocalizedText id="Memuat data dashboard" en="Loading dashboard data" /></span><SkeletonStatCards count={canCreate ? 4 : 3} /><div className="grid gap-5 lg:grid-cols-2" aria-hidden="true"><SkeletonBlock className="h-48 rounded-2xl" /><SkeletonBlock className="h-48 rounded-2xl" /></div></div>}>
-        <DashboardContent canCreate={canCreate} params={params} copy={copy} />
-      </Suspense>
+      {/* BUG-D3-030: no separate Suspense here. The route's loading.tsx shows the
+          top bar and content skeleton together, and both are replaced in one
+          step when the dashboard data is ready, instead of the top bar and
+          title finishing first while the data still showed its own skeleton. */}
+      <DashboardContent canCreate={canCreate} params={params} copy={copy} />
     </section>
   );
 }

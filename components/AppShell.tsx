@@ -1,7 +1,8 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
+import { clearHeaderAccountCache } from "@/components/HeaderAccount";
 import Sidebar from "@/components/Sidebar";
 import SessionIdleGuard from "@/components/SessionIdleGuard";
 import { SidebarProvider, useSidebar } from "@/components/SidebarContext";
@@ -46,6 +47,11 @@ export default function AppShell({ children }: { children: ReactNode }) {
     "/feedback-reward",
     "/home",
   ].some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+
+  // Every logout ends on /login, so the header's cached account is dropped there.
+  useEffect(() => {
+    if (isPublicRoute) clearHeaderAccountCache();
+  }, [isPublicRoute]);
 
   if (isPublicRoute || !isAppRoute) return <>{children}</>;
 

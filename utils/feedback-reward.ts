@@ -23,6 +23,13 @@ export const getFeedbackContext = cache(async () => {
   const { data: { user }, error: userError } = await supabase.auth.getUser();
   if (userError || !user) redirect("/login");
 
+  // BUG-D3-029: every list and the dashboard need the B2 employee filter, which
+  // used to start only after this lookup finished. Starting it here runs it
+  // alongside the role check, one database round trip less before the page can
+  // render. The result is cached for the request; an error is still thrown to
+  // whoever awaits it, the catch only keeps an unused rejection quiet.
+  getB2EmployeeIds(supabase).catch(() => undefined);
+
   const [accessResult, employeeResult] = await Promise.all([
     supabase.from("b2_register").select("app_role").eq("auth_user_id", user.id).eq("is_active", true).maybeSingle<OrganizationAccess>(),
     supabase.rpc("d3_current_legacy_employee_uuid"),
