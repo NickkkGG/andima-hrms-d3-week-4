@@ -16,7 +16,7 @@ import { SkeletonBlock, SkeletonTable } from "@/components/hrms/Skeleton";
 import AppHeader from "@/components/AppHeader";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
 import LocationMapPreview from "@/components/attendance/LocationMapPreview";
-import TablePagination from "@/components/hrms/TablePagination";
+import TablePagination, { DEFAULT_TABLE_PAGE_SIZE } from "@/components/hrms/TablePagination";
 import { badgeClass, cardClass, inputClass, labelClass, pageTitleClass, searchInputClass, tableClass, type BadgeTone, pageBgClass, pageContainerClass } from "@/components/ui/styles";
 
 // Small caption above a card title or stat value.
@@ -113,6 +113,7 @@ export default function AttendanceProductivityPage() {
   const [selectedItem, setSelectedItem] = useState<AttendanceRecord | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [tablePage, setTablePage] = useState(1);
+  const [tablePageSize, setTablePageSize] = useState<number>(DEFAULT_TABLE_PAGE_SIZE);
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
   const [appRole, setAppRole] = useState<AppRole | null>(null);
@@ -323,7 +324,6 @@ export default function AttendanceProductivityPage() {
       return matchesSearch && matchesDate;
     });
   }, [attendances, searchQuery, startDate, endDate]);
-  const tablePageSize = 10;
   const totalPages = Math.max(1, Math.ceil(filteredData.length / tablePageSize));
   const currentPage = Math.min(tablePage, totalPages);
   const paginatedData = filteredData.slice((currentPage - 1) * tablePageSize, currentPage * tablePageSize);
@@ -740,7 +740,7 @@ export default function AttendanceProductivityPage() {
                 </table>
               </div>
             )}
-            <TablePagination page={currentPage} pageSize={tablePageSize} totalItems={filteredData.length} onPageChange={setTablePage} />
+            <TablePagination page={currentPage} pageSize={tablePageSize} totalItems={filteredData.length} onPageChange={setTablePage} onPageSizeChange={(size) => { setTablePageSize(size); setTablePage(1); }} />
           </div>
 
           {/* DETAIL */}

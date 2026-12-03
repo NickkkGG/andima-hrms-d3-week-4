@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ArrowRight, Search } from "lucide-react";
 import HrmsStatusPill from "@/components/hrms/HrmsStatusPill";
-import TablePagination from "@/components/hrms/TablePagination";
+import TablePagination, { DEFAULT_TABLE_PAGE_SIZE } from "@/components/hrms/TablePagination";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
 import { cardClass, searchInputClass, segmentedClass } from "@/components/ui/styles";
 import type { EmployeeListItem } from "@/types/employee";
@@ -34,7 +34,7 @@ export default function EmployeeTable({ employees, summary }: EmployeeTableProps
   const [selectedDepartment, setSelectedDepartment] = useState("__all__");
   const [searchQuery, setSearchQuery] = useState("");
   const [page, setPage] = useState(1);
-  const pageSize = 10;
+  const [pageSize, setPageSize] = useState<number>(DEFAULT_TABLE_PAGE_SIZE);
   const visibleEmployees = useMemo(() => {
     const normalizedQuery = searchQuery.trim().toLowerCase();
     return employees.filter((employee) => {
@@ -107,7 +107,7 @@ export default function EmployeeTable({ employees, summary }: EmployeeTableProps
           ))}
         </div>
       )}
-      <TablePagination page={currentPage} pageSize={pageSize} totalItems={visibleEmployees.length} onPageChange={setPage} />
+      <TablePagination page={currentPage} pageSize={pageSize} totalItems={visibleEmployees.length} onPageChange={setPage} onPageSizeChange={(size) => { setPageSize(size); setPage(1); }} />
     </div>
   );
 }

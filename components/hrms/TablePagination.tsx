@@ -2,52 +2,72 @@
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
+import Select from "@/components/ui/Select";
 import { pageList, paginationClass as p } from "@/components/ui/pagination";
+
+export const TABLE_PAGE_SIZES = [10, 20, 50, 100, 150] as const;
+export const DEFAULT_TABLE_PAGE_SIZE = TABLE_PAGE_SIZES[0];
 
 type TablePaginationProps = {
   page: number;
   pageSize: number;
   totalItems: number;
   onPageChange: (page: number) => void;
+  onPageSizeChange: (pageSize: number) => void;
 };
 
-// Table footer pagination in the class design system style: summary on the
-// left, a rounded capsule with numbered pages on the right.
-export default function TablePagination({ page, pageSize, totalItems, onPageChange }: TablePaginationProps) {
+// Table footer used by every D3 table: "Page X of Y | per page [size]" on the
+// left, the numbered page capsule on the right. Shown whenever the table has
+// rows, so the page size can be changed even when everything fits on one page.
+export default function TablePagination({ page, pageSize, totalItems, onPageChange, onPageSizeChange }: TablePaginationProps) {
   const { language } = useLanguage();
-  const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
-  const currentPage = Math.min(Math.max(page, 1), totalPages);
-
-  if (totalItems <= pageSize) return null;
+  if (totalItems <= 0) return null;
 
   const isId = language === "id";
-  const start = (currentPage - 1) * pageSize + 1;
-  const end = Math.min(currentPage * pageSize, totalItems);
+  const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+  const currentPage = Math.min(Math.max(page, 1), totalPages);
+  const isFirst = currentPage === 1;
+  const isLast = currentPage === totalPages;
 
   return (
-    <nav aria-label={isId ? "Navigasi halaman tabel" : "Table page navigation"} className={`${p.nav} border-t border-slate-200 bg-white px-4 py-3`}>
-      <p className={p.info}>
-        {isId ? "Menampilkan" : "Showing"} <span className={p.number}>{start}–{end}</span> {isId ? "dari" : "of"} <span className={p.number}>{totalItems}</span>
-        <span className="text-slate-400">·</span>
-        {isId ? "Halaman" : "Page"} <span className={p.number}>{currentPage}</span> {isId ? "dari" : "of"} <span className={p.number}>{totalPages}</span>
-      </p>
-      <div className={p.capsule}>
-        <button type="button" onClick={() => onPageChange(currentPage - 1)} disabled={currentPage === 1} aria-label={isId ? "Halaman sebelumnya" : "Previous page"} className={`${p.arrow} ${currentPage === 1 ? p.arrowDisabled : p.arrowEnabled}`}>
-          <ChevronLeft className="size-4" aria-hidden="true" />
-        </button>
-        <div className="flex items-center gap-1">
-          {pageList(currentPage, totalPages).map((item, index) => item === "..." ? (
-            <span key={`gap-${index}`} className={p.ellipsis}>...</span>
-          ) : (
-            <button key={item} type="button" onClick={() => onPageChange(item)} aria-current={item === currentPage ? "page" : undefined} aria-label={`${isId ? "Halaman" : "Page"} ${item}`} className={`${p.page} ${item === currentPage ? p.pageActive : p.pageIdle}`}>
-              {item}
-            </button>
-          ))}
+    <div className="border-t border-slate-200 bg-slate-50/70 p-3">
+      <nav aria-label={isId ? "Navigasi halaman tabel" : "Table page navigation"} className="flex flex-col items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs text-slate-600 sm:flex-row">
+        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
+          <p className="font-medium text-slate-500" aria-live="polite">
+            {isId ? "Halaman" : "Page"} <span className={p.number}>{currentPage}</span> {isId ? "dari" : "of"} <span className={p.number}>{totalPages}</span>
+          </p>
+          <span aria-hidden="true" className="h-4 w-px bg-slate-200" />
+          <div className="flex items-center gap-2">
+            <span className="font-medium text-slate-500">{isId ? "per halaman" : "per page"}</span>
+            <Select
+              size="sm"
+              fullWidth={false}
+              className="w-20"
+              ariaLabel={isId ? "Jumlah baris per halaman" : "Rows per page"}
+              value={String(pageSize)}
+              onChange={(next) => onPageSizeChange(Number(next))}
+              options={TABLE_PAGE_SIZES.map((size) => ({ value: String(size), label: String(size) }))}
+            />
+          </div>
         </div>
-        <button type="button" onClick={() => onPageChange(currentPage + 1)} disabled={currentPage === totalPages} aria-label={isId ? "Halaman berikutnya" : "Next page"} className={`${p.arrow} ${currentPage === totalPages ? p.arrowDisabled : p.arrowEnabled}`}>
-          <ChevronRight className="size-4" aria-hidden="true" />
-        </button>
-      </div>
-    </nav>
+        <div className={p.capsule}>
+          <button type="button" onClick={() => onPageChange(currentPage - 1)} disabled={isFirst} aria-label={isId ? "Halaman sebelumnya" : "Previous page"} className={`${p.arrow} ${isFirst ? p.arrowDisabled : p.arrowEnabled}`}>
+            <ChevronLeft className="size-4" aria-hidden="true" />
+          </button>
+          <div className="flex items-center gap-1">
+            {pageList(currentPage, totalPages).map((item, index) => item === "..." ? (
+              <span key={`gap-${index}`} className={p.ellipsis}>...</span>
+            ) : (
+              <button key={item} type="button" onClick={() => onPageChange(item)} aria-current={item === currentPage ? "page" : undefined} aria-label={`${isId ? "Halaman" : "Page"} ${item}`} className={`${p.page} ${item === currentPage ? p.pageActive : p.pageIdle}`}>
+                {item}
+              </button>
+            ))}
+          </div>
+          <button type="button" onClick={() => onPageChange(currentPage + 1)} disabled={isLast} aria-label={isId ? "Halaman berikutnya" : "Next page"} className={`${p.arrow} ${isLast ? p.arrowDisabled : p.arrowEnabled}`}>
+            <ChevronRight className="size-4" aria-hidden="true" />
+          </button>
+        </div>
+      </nav>
+    </div>
   );
 }

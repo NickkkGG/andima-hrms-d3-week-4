@@ -20,7 +20,7 @@ import AppHeader from "@/components/AppHeader";
 import { TicketNotificationButton, TicketNotificationPanel, useDismiss } from "@/components/TicketNotificationBell";
 import { buildTicketNotifications, readTicketNotificationIds, writeTicketNotificationIds } from "@/lib/ticket-notifications";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
-import TablePagination from "@/components/hrms/TablePagination";
+import TablePagination, { DEFAULT_TABLE_PAGE_SIZE } from "@/components/hrms/TablePagination";
 import TimeSelect from "@/components/hrms/TimeSelect";
 import Select from "@/components/ui/Select";
 import { PageSkeleton, SkeletonPanel, SkeletonTableRows } from "@/components/hrms/Skeleton";
@@ -288,6 +288,7 @@ export default function EmployeeReportTicketPage() {
   const [statusFilter, setStatusFilter] = useState<"ALL" | TicketStatus>("ALL");
   const [ticketSort, setTicketSort] = useState<TicketSort>("NEWEST");
   const [tablePage, setTablePage] = useState(1);
+  const [tablePageSize, setTablePageSize] = useState<number>(DEFAULT_TABLE_PAGE_SIZE);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [followUp, setFollowUp] = useState("");
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -492,7 +493,6 @@ export default function EmployeeReportTicketPage() {
       return isMatchingStatus && (!normalizedQuery || searchable.includes(normalizedQuery));
     }).sort(ticketSort === "DUE_DATE" ? compareTicketsByDueDate : compareTicketsByNewest);
   }, [accessibleTickets, language, query, statusFilter, ticketSort]);
-  const tablePageSize = 10;
   const totalPages = Math.max(1, Math.ceil(visibleTickets.length / tablePageSize));
   const currentPage = Math.min(tablePage, totalPages);
   const paginatedTickets = visibleTickets.slice((currentPage - 1) * tablePageSize, currentPage * tablePageSize);
@@ -738,7 +738,7 @@ export default function EmployeeReportTicketPage() {
                 return <tr key={ticket.id} tabIndex={0} aria-current={isSelected ? "true" : undefined} aria-label={`${copy.openDetail} ${ticket.id}: ${ticket.title}`} onClick={() => selectTicket(ticket.id)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); selectTicket(ticket.id); } }} className={`group cursor-pointer outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#3B6FF5]/40 ${isSelected ? "bg-blue-50/60 shadow-[inset_3px_0_0_#3B6FF5]" : "bg-white hover:bg-slate-50"}`}><td className="px-4 py-3.5"><div className="flex items-center gap-2.5"><span className="grid size-8 shrink-0 place-items-center rounded-lg bg-blue-100 text-[11px] font-bold text-blue-700">{ticket.employeeName.split(" ").map((name) => name[0]).join("").slice(0, 2)}</span><div><p className="text-xs font-bold text-slate-900">{ticket.employeeName}</p><p className="mt-0.5 text-[11px] text-slate-500">{ticket.employeeId}</p></div></div></td><td className="px-4 py-3.5"><p className="max-w-[420px] text-xs font-semibold text-slate-900 [overflow-wrap:anywhere]">{ticket.title}</p><p className="mt-0.5 text-[11px] text-slate-500">{ticket.id} · {categoryLabel(ticket.category, language)}</p></td><td className="hidden px-4 py-3.5 text-xs text-slate-600 2xl:table-cell">{formatDate(ticket.createdAt, language)}</td><td className="px-4 py-3.5 text-xs text-slate-600">{ticket.dueAt ? formatDate(ticket.dueAt, language, true) : copy.noDueDate}</td><td className="px-4 py-3.5"><StatusBadge status={ticket.status} /></td><td className="px-4 py-3.5 text-right"><ChevronRight size={16} aria-hidden="true" className={`inline-block transition ${isSelected ? "text-[#3B6FF5]" : "text-slate-400 group-hover:translate-x-0.5 group-hover:text-slate-700"}`} /></td></tr>;
               })}{!isTicketLoading && visibleTickets.length === 0 && <tr><td colSpan={6} className="px-6 py-12 text-center text-sm font-medium text-slate-400">{copy.noTickets}</td></tr>}</tbody></table></div>
               <div className="flex flex-col gap-1 border-t border-slate-100 px-4 py-3 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between"><span>{copy.showing} <b className="font-semibold text-slate-800">{paginatedTickets.length}</b> {copy.of} <b className="font-semibold text-slate-800">{visibleTickets.length}</b> {copy.tickets}.</span>{visibleTickets.length > 0 && <span>{copy.rowHint}</span>}</div>
-              <TablePagination page={currentPage} pageSize={tablePageSize} totalItems={visibleTickets.length} onPageChange={setTablePage} />
+              <TablePagination page={currentPage} pageSize={tablePageSize} totalItems={visibleTickets.length} onPageChange={setTablePage} onPageSizeChange={(size) => { setTablePageSize(size); setTablePage(1); }} />
             </section>
 
             <TicketDetail ticket={selectedTicket} isLoading={isTicketLoading} role={viewRole} followUp={followUp} isSaving={isSaving} onFollowUpChange={setFollowUp} onAddFollowUp={addFollowUp} onUpdateWorkflow={updateTicketWorkflow} onOpenAttachment={openAttachment} onClose={() => setSelectedId("")} />
