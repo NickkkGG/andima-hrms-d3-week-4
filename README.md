@@ -18,8 +18,8 @@ Login dan registrasi akun dikerjakan tim MID (tabel `b2_register`). Squad D3 mem
 
 | Branch | Database | Status |
 |---|---|---|
-| `feature/D3-002-face-biometric-attendance` (branch ini) | Supabase (PostgreSQL 17.6) lewat `@supabase/supabase-js` | Versi yang sedang dipakai untuk demo |
-| `D3-003-neon-migrated-ready` | Neon (PostgreSQL 18.7) lewat Prisma 7 | Versi migrasi; dipakai setelah login MID versi Neon siap |
+| `D3-revision-done` (branch ini) | Supabase (PostgreSQL 17.6) lewat `@supabase/supabase-js` | Versi yang sedang dipakai untuk demo |
+| `D3-neon-version` | Neon (PostgreSQL 18.7) lewat Prisma 7 | Versi migrasi; dipakai setelah login MID versi Neon siap |
 
 ## Kebutuhan
 
@@ -56,7 +56,7 @@ Versi di bawah adalah yang terkunci di `package-lock.json`. `npm ci` memasang pe
 | `eslint`, `eslint-config-next` | 9.39.5, 16.4.6 | Lint |
 | `@types/node`, `@types/react` | 20.x, 19.x | Tipe TypeScript |
 
-Tambahan di branch Neon (`D3-003-neon-migrated-ready`): `prisma`, `@prisma/client`, `@prisma/adapter-pg` 7.10.1,
+Tambahan di branch Neon (`D3-neon-version`): `prisma`, `@prisma/client`, `@prisma/adapter-pg` 7.10.1,
 `pg` 8.16.3, `vitest` 3.2.4. Prisma 7 butuh Node minimal **20.19**. Paket `@supabase/*` dihapus di branch itu.
 
 ### Layanan luar yang dipanggil dari browser
@@ -84,7 +84,7 @@ scripts/        Skrip uji RLS dan logout otomatis untuk database Supabase
 ```bash
 git clone https://github.com/PISD-X-ANDIMA/Andima-HRMS.git
 cd Andima-HRMS
-git checkout feature/D3-002-face-biometric-attendance
+git checkout D3-revision-done
 npm ci
 ```
 
@@ -160,7 +160,7 @@ Build Next.js butuh sekitar 2 GB RAM. Kalau RAM server 1 GB, tambahkan swap.
 sudo useradd --system --create-home --shell /bin/bash andima
 sudo mkdir -p /opt/andima-hrms-d3 && sudo chown andima:andima /opt/andima-hrms-d3
 sudo -iu andima
-git clone --branch feature/D3-002-face-biometric-attendance \
+git clone --branch D3-revision-done \
   https://github.com/PISD-X-ANDIMA/Andima-HRMS.git /opt/andima-hrms-d3
 cd /opt/andima-hrms-d3
 nano .env.production.local      # isi dua variabel Supabase, lalu: chmod 600 .env.production.local
@@ -313,7 +313,7 @@ tabel `d3_*` dan schema `private`, dan setiap perubahan direview dulu.
 
 ### Urutan file migrasi
 
-File SQL ada di branch `D3-003-neon-migrated-ready`, folder `database/neon/`. Setiap file punya `begin; ... commit;`
+File SQL ada di branch `D3-neon-version`, folder `database/neon/`. Setiap file punya `begin; ... commit;`
 sendiri. Status dicek read-only ke Neon pada 1 Desember 2026.
 
 | File | Isi | Status di Neon |
@@ -353,8 +353,8 @@ Simulasi menjalankan urutan yang sama di PostgreSQL 18 lokal yang kosong, jadi a
 Di Mac pakai Postgres.app; di Ubuntu `sudo apt install postgresql-18` (repo PGDG).
 
 ```bash
-git fetch origin D3-003-neon-migrated-ready
-git worktree add ../d3-neon origin/D3-003-neon-migrated-ready
+git fetch origin D3-neon-version
+git worktree add ../d3-neon origin/D3-neon-version
 cd ../d3-neon
 
 psql -h 127.0.0.1 -U postgres -c "create role neondb_owner nologin" \
@@ -441,7 +441,7 @@ Ketiganya juga dijalankan CI. Pull request yang gagal salah satunya jangan di-me
 
 ## Aturan branch dan commit
 
-- Buat branch sebelum push dengan format `[grup-nomeralur-namafitur]`, misalnya `D3-002-face-biometric-attendance`
+- Buat branch sebelum push dengan format `[grup-nomeralur-namafitur]`, misalnya `D3-005-employee-report-ticket`
   (lihat `peraturan.txt`).
 - Jangan commit file rahasia (`.env*`, connection string, password) atau data pribadi pegawai.
 - Gabung ke `development` lewat pull request yang lulus CI.
