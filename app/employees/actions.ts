@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { getD3AppRole } from "@/utils/employee-access";
 import { createClient } from "@/utils/supabase/server";
-import { EMPLOYEE_NAME_MAX_LENGTH, employeeEmailForSave, exceedsEmployeeFieldLimit, hasValidEmployeeNameFormat, isEmployeeWorkLocation } from "@/utils/employee-profile-validation";
+import { EMPLOYEE_ID_MAX_LENGTH, EMPLOYEE_IDENTITY_MAX_LENGTH, EMPLOYEE_NAME_MAX_LENGTH, EMPLOYEE_PHONE_MAX_LENGTH, employeeEmailForSave, exceedsEmployeeFieldLimit, hasValidEmployeeNameFormat, isEmployeeWorkLocation, isValidIndonesianPhone } from "@/utils/employee-profile-validation";
+import { EARLIEST_DATE, isIsoDateWithin, JOIN_DATE_MAX_DAYS_AHEAD, shiftLocalIsoDate } from "@/lib/input-limits";
 
 const employmentStatuses = new Set([
   "PERMANENT",
@@ -100,8 +101,15 @@ export async function createEmployeeProfile(input: NewEmployeeInput): Promise<Em
   if (!isEmployeeWorkLocation(input.workLocation)) return { errorCode: "LOCATION_INVALID" };
   const email = employeeEmailForSave(input.email);
   if (!email) return { errorCode: "EMAIL_DOMAIN" };
+  // The browser limits these too; checking again here keeps a direct request
+  // from saving over-long or malformed values.
+  const employeeId = input.employeeId.trim();
+  if (!employeeId || exceedsEmployeeFieldLimit(employeeId, EMPLOYEE_ID_MAX_LENGTH)) return { errorCode: "FIELD_INVALID" };
+  if (exceedsEmployeeFieldLimit(input.identityNumber.trim(), EMPLOYEE_IDENTITY_MAX_LENGTH)) return { errorCode: "FIELD_INVALID" };
+  if (input.phone.trim() && (exceedsEmployeeFieldLimit(input.phone.trim(), EMPLOYEE_PHONE_MAX_LENGTH) || !isValidIndonesianPhone(input.phone))) return { errorCode: "FIELD_INVALID" };
+  if (!isIsoDateWithin(input.joinDate, EARLIEST_DATE, shiftLocalIsoDate(JOIN_DATE_MAX_DAYS_AHEAD))) return { errorCode: "FIELD_INVALID" };
   const { data, error } = await supabase.from("d3_employee").insert({
-    employee_id: input.employeeId.trim(), full_name: input.fullName.trim(), email,
+    employee_id: employeeId, full_name: input.fullName.trim(), email,
     phone: input.phone.trim() || null, identity_type: input.identityType.trim() || null,
     identity_number: input.identityNumber.trim() || null, join_date: input.joinDate,
     employment_status: input.employmentStatus, position_id: input.positionId,

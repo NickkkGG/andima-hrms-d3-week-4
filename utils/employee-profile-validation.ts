@@ -24,7 +24,9 @@ export function isEmployeeWorkLocation(value: string) {
   return (EMPLOYEE_WORK_LOCATIONS as readonly string[]).includes(value)
 }
 export const EMPLOYEE_ID_MAX_LENGTH = 50
-export const EMPLOYEE_IDENTITY_MAX_LENGTH = 100
+// KTP numbers have 16 digits and passport numbers fewer, so 30 leaves room
+// for separators without allowing free text.
+export const EMPLOYEE_IDENTITY_MAX_LENGTH = 30
 export const EMPLOYEE_PHONE_MAX_LENGTH = 20
 export const EMPLOYEE_PHONE_MAX_DIGITS = 15
 

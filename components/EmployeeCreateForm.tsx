@@ -1,6 +1,7 @@
 "use client";
 
 import Select from "@/components/ui/Select";
+import { EARLIEST_DATE, isIsoDateWithin, JOIN_DATE_MAX_DAYS_AHEAD, shiftLocalIsoDate } from "@/lib/input-limits";
 import Link from "next/link";
 import { FormEvent, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -108,6 +109,7 @@ export default function EmployeeCreateForm({ departments, positions }: EmployeeC
     if (!formData.email.trim()) return copy.emailRequired;
     if (!employeeEmailForSave(formData.email)) return emailDomainError;
     if (!formData.join_date) return copy.dateRequired;
+    if (!isIsoDateWithin(formData.join_date, EARLIEST_DATE, shiftLocalIsoDate(JOIN_DATE_MAX_DAYS_AHEAD))) return language === "id" ? "Tanggal bergabung harus antara tahun 2000 dan tiga bulan ke depan." : "Join date must be between 2000 and three months from today.";
     if (!formData.employmentStatus) return copy.statusRequired;
     if (!formData.departmentId) return copy.departmentRequired;
     if (!formData.positionId) return copy.positionRequired;
@@ -154,6 +156,8 @@ export default function EmployeeCreateForm({ departments, positions }: EmployeeC
           setErrorMessage(emailDomainError);
         } else if (result.errorCode === "NAME_FORMAT") {
           setErrorMessage(nameFormatMessage);
+        } else if (result.errorCode === "FIELD_INVALID") {
+          setErrorMessage(language === "id" ? "Periksa kembali ID pegawai, nomor identitas, nomor telepon, dan tanggal bergabung." : "Check the employee ID, identity number, phone number, and join date again.");
         } else {
           setErrorMessage(copy.saveFailed);
         }
@@ -187,7 +191,7 @@ export default function EmployeeCreateForm({ departments, positions }: EmployeeC
             <label className="block md:col-span-2"><span className={labelClass}>{copy.identity} <span className="text-red-600">*</span></span><input placeholder={copy.identityNumber} className={fieldClassName(Boolean(errorMessage && !formData.identityNumber.trim()))} value={formData.identityNumber} onChange={(event) => updateField("identityNumber", event.target.value)} required />{showLimitNotice("identityNumber")}</label>
             <label className="block"><span className={labelClass}>{copy.phone} <span className="text-red-600">*</span></span><input placeholder="081234567890" className={fieldClassName(Boolean(errorMessage && !formData.phone.trim()))} type="tel" value={formData.phone} onChange={(event) => updateField("phone", event.target.value)} required />{showLimitNotice("phone")}</label>
             <EmployeeEmailField id="new-employee-email" value={formData.email} language={language} invalid={Boolean(errorMessage && !employeeEmailForSave(formData.email))} onChange={(value) => updateField("email", value)} />
-            <label className="block"><span className={labelClass}>{copy.joinDate} <span className="text-red-600">*</span></span><input className={fieldClassName(Boolean(errorMessage && !formData.join_date))} type="date" name="join_date" value={formData.join_date} onChange={(event) => updateField("join_date", event.target.value)} required /></label>
+            <label className="block"><span className={labelClass}>{copy.joinDate} <span className="text-red-600">*</span></span><input className={fieldClassName(Boolean(errorMessage && !formData.join_date))} type="date" name="join_date" min={EARLIEST_DATE} max={shiftLocalIsoDate(JOIN_DATE_MAX_DAYS_AHEAD)} value={formData.join_date} onChange={(event) => updateField("join_date", event.target.value)} required /></label>
             <label className="block"><span className={labelClass}>{copy.employmentStatus} <span className="text-red-600">*</span></span><Select name="employmentStatus" required invalid={Boolean(errorMessage && !formData.employmentStatus)} placeholder={copy.selectStatus} value={formData.employmentStatus} onChange={(next) => updateField("employmentStatus", next as EmploymentStatus | "")} options={employmentStatuses.map((status) => ({ value: status, label: hrmsStatusLabel(status, language) }))} /></label>
             <label className="block"><span className={labelClass}>{copy.department} <span className="text-red-600">*</span></span><Select name="departmentId" required invalid={Boolean(errorMessage && !formData.departmentId)} placeholder={copy.selectDepartment} value={formData.departmentId} onChange={(next) => { const departmentId = next; setFormData((current) => ({ ...current, departmentId, positionId: current.positionId && positions.find((position) => position.id === current.positionId)?.department_id === departmentId ? current.positionId : "" })); }} options={departments.map((department) => ({ value: department.id, label: `${department.name} (${department.code})` }))} /></label>
             <label className="block"><span className={labelClass}>{copy.workLocation} <span className="text-red-600">*</span></span><Select name="workLocation" required invalid={Boolean(errorMessage && !formData.workLocation.trim())} placeholder={language === "id" ? "Pilih lokasi kerja" : "Select work location"} value={formData.workLocation} onChange={(next) => updateField("workLocation", next)} options={EMPLOYEE_WORK_LOCATIONS.map((location) => ({ value: location, label: location }))} /></label>

@@ -1,5 +1,6 @@
 "use client";
 
+import { EARLIEST_DATE, localIsoDate, SEARCH_MAX_LENGTH } from "@/lib/input-limits";
 import { useEffect, useMemo, useState } from "react";
 import {
   UsersRound,
@@ -434,6 +435,8 @@ export default function AttendanceProductivityPage() {
 
                   <input
                     type="date"
+                    min={EARLIEST_DATE}
+                    max={localIsoDate()}
                     value={startDate}
                     onChange={(e) => { setStartDate(e.target.value); setTablePage(1); }}
                     className={inputClass("pl-10 text-xs")}
@@ -454,6 +457,8 @@ export default function AttendanceProductivityPage() {
 
                   <input
                     type="date"
+                    min={EARLIEST_DATE}
+                    max={localIsoDate()}
                     value={endDate}
                     onChange={(e) => { setEndDate(e.target.value); setTablePage(1); }}
                     className={inputClass("pl-10 text-xs")}
@@ -469,6 +474,7 @@ export default function AttendanceProductivityPage() {
 
               <input
                 type="text"
+                maxLength={SEARCH_MAX_LENGTH}
                 placeholder={copy.search}
                 value={searchQuery}
                 onChange={(e) => { setSearchQuery(e.target.value); setTablePage(1); }}

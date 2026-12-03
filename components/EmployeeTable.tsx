@@ -1,5 +1,6 @@
 "use client";
 
+import { SEARCH_MAX_LENGTH } from "@/lib/input-limits";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ArrowRight, Search } from "lucide-react";
@@ -59,6 +60,7 @@ export default function EmployeeTable({ employees, summary }: EmployeeTableProps
         <input
           className={searchInputClass}
           onChange={(event) => { setSearchQuery(event.target.value); setPage(1); }}
+          maxLength={SEARCH_MAX_LENGTH}
           placeholder={copy.searchPlaceholder}
           type="search"
           value={searchQuery}
