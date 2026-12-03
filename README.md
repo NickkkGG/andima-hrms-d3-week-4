@@ -18,7 +18,7 @@ Login dan registrasi akun dikerjakan tim MID (tabel `b2_register`). Squad D3 mem
 
 | Branch | Database | Status |
 |---|---|---|
-| `D3-revision-done` (branch ini) | Supabase (PostgreSQL 17.6) lewat `@supabase/supabase-js` | Versi yang sedang dipakai untuk demo |
+| `D3-revision-done` (branch ini) | Supabase (PostgreSQL 17.6) lewat `@supabase/supabase-js` | Versi utama, sudah memuat perbaikan hasil QA |
 | `D3-neon-version` | Neon (PostgreSQL 18.7) lewat Prisma 7 | Versi migrasi; dipakai setelah login MID versi Neon siap |
 
 ## Kebutuhan
@@ -27,7 +27,7 @@ Login dan registrasi akun dikerjakan tim MID (tabel `b2_register`). Squad D3 mem
 
 | Software | Versi | Untuk apa |
 |---|---|---|
-| Node.js | minimal **20.9** (syarat Next.js 16); disarankan **24 LTS** (dipakai saat pengembangan: 24.22.0) | Menjalankan dan build aplikasi |
+| Node.js | minimal 20.9 (syarat Next.js 16); disarankan 24 LTS (dipakai saat pengembangan: 24.22.0) | Menjalankan dan build aplikasi |
 | npm | 10 atau lebih baru (dipakai: 11.19.1); ikut terpasang bersama Node | Pasang dependensi. Pakai npm karena repo memakai `package-lock.json`; `pnpm-lock.yaml` tidak dipakai |
 | Git | 2.x | Ambil kode |
 | Browser | Chrome, Edge, atau Safari versi terbaru | Absensi wajah butuh kamera; lokasi butuh izin GPS. Keduanya hanya jalan di HTTPS atau `localhost` |
@@ -57,7 +57,7 @@ Versi di bawah adalah yang terkunci di `package-lock.json`. `npm ci` memasang pe
 | `@types/node`, `@types/react` | 20.x, 19.x | Tipe TypeScript |
 
 Tambahan di branch Neon (`D3-neon-version`): `prisma`, `@prisma/client`, `@prisma/adapter-pg` 7.10.1,
-`pg` 8.16.3, `vitest` 3.2.4. Prisma 7 butuh Node minimal **20.19**. Paket `@supabase/*` dihapus di branch itu.
+`pg` 8.16.3, `vitest` 3.2.4. Prisma 7 butuh Node minimal 20.19. Paket `@supabase/*` dihapus di branch itu.
 
 ### Layanan luar yang dipanggil dari browser
 
@@ -132,10 +132,9 @@ Ganti port dengan `PORT=3001 npm run start`. Di server, aplikasi dijalankan oleh
 Browser ──HTTPS 443──▶ Nginx ──HTTP 127.0.0.1:3000──▶ Next.js (systemd) ──▶ Supabase / Neon
 ```
 
-- **Nginx** menerima request dari internet, memegang sertifikat HTTPS, lalu meneruskan ke aplikasi.
-- **Next.js** hanya mendengar di `127.0.0.1:3000`, jadi tidak bisa diakses langsung dari luar.
-- **systemd** menjaga aplikasi tetap jalan: hidup lagi kalau crash atau server restart.
-- HTTPS wajib: tanpa HTTPS browser menolak akses kamera dan lokasi.
+Nginx menerima request dari internet, memegang sertifikat HTTPS, lalu meneruskannya ke aplikasi. Next.js hanya mendengar
+di `127.0.0.1:3000` sehingga tidak bisa diakses langsung dari luar, dan systemd menyalakan ulang aplikasi kalau crash atau
+server restart. HTTPS wajib karena browser menolak akses kamera dan lokasi di situs HTTP.
 
 Contoh di bawah memakai domain `hrms-d3.example.com`, user `andima`, dan folder `/opt/andima-hrms-d3`. Ganti sesuai server.
 
@@ -300,21 +299,19 @@ tabel `d3_*` dan schema `private`, dan setiap perubahan direview dulu.
 
 ### Yang berubah saat pindah ke Neon
 
-1. **Tabel tetap sama.** 31 tabel `d3_*` (28 di schema `public`, 3 di schema `private`), 3 enum, relasi, dan index
-   dipindah apa adanya. Id setiap baris dipertahankan.
-2. **File pindah ke tabel.** Neon tidak punya Storage. Lampiran tiket dan foto sampel wajah disimpan di tabel baru
-   `d3_files` (`bytea`, JPEG/PNG/WebP, maksimal 2 MB).
-3. **`auth.uid()` diganti actor.** Server mengisi id akun di awal setiap transaksi tulis:
-   `select set_config('d3.actor_b2_register_id', '<uuid>', true);`. Trigger audit membaca nilai itu.
-4. **RLS diganti cek di server.** Browser tidak terhubung ke database. Hanya server yang punya connection string, dan setiap
-   aksi dicek dulu: siapa yang login dan perannya apa. 69 policy lama tidak dipakai di Neon.
-5. **Akun hanya dari MID.** Pegawai D3 disalin dan diperbarui dari tabel `b2_register` milik MID.
-6. **Zona waktu database GMT.** Prisma (adapter `pg`) membaca `timestamptz` sebagai UTC.
+| Bagian | Supabase | Neon |
+|---|---|---|
+| Tabel | 31 tabel `d3_*` (28 di `public`, 3 di `private`), 3 enum, relasi, index | Sama, dipindah apa adanya; id setiap baris tetap |
+| File (lampiran tiket, foto sampel wajah) | Supabase Storage | Tabel `d3_files` (`bytea`, JPEG/PNG/WebP, maks. 2 MB) |
+| Identitas pelaku di trigger audit | `auth.uid()` | Server mengisi `d3.actor_b2_register_id` di awal transaksi tulis lewat `set_config` |
+| Hak akses | 69 policy RLS, browser memanggil database langsung | Dicek di server; browser tidak terhubung ke database |
+| Akun | Supabase Auth + `b2_register` | Hanya `b2_register` milik MID; pegawai D3 disinkronkan dari tabel itu |
+| Zona waktu | UTC | Database GMT; Prisma (adapter `pg`) membaca `timestamptz` sebagai UTC |
 
 ### Urutan file migrasi
 
 File SQL ada di branch `D3-neon-version`, folder `database/neon/`. Setiap file punya `begin; ... commit;`
-sendiri. Status dicek read-only ke Neon pada 1 Desember 2026.
+sendiri. Status di bawah sesuai kondisi Neon per 3 Desember 2026.
 
 | File | Isi | Status di Neon |
 |---|---|---|
@@ -324,17 +321,17 @@ sendiri. Status dicek read-only ke Neon pada 1 Desember 2026.
 | `04_fungsi_trigger_view.sql` | 6 fungsi, 8 trigger, 2 view | Sudah |
 | `05_b2_register.sql` | Fungsi sinkron pegawai dari `b2_register` (hanya membaca tabel MID) | Sudah |
 | `06_relasi_ke_b2_register.sql` | 7 relasi dari tabel D3 ke `b2_register` | Menunggu persetujuan MID |
-| `07_trigger_di_b2_register.sql` | 3 trigger di tabel MID `b2_register` (sinkron otomatis) | Menunggu persetujuan MID |
+| `07_trigger_di_b2_register.sql` | 3 trigger di tabel MID `b2_register` (sinkron otomatis) | Sudah (1 Desember 2026) |
 | `08_actor_neon.sql`, `09_files.sql` | Fungsi actor dan tabel `d3_files` | Belum; ikut bersama kode Neon |
 | `90_ditunda_auth.sql` | Auth, RLS, dan policy Supabase | Tidak dijalankan di Neon |
 
-06 dan 07 menyentuh tabel MID, jadi perlu izin MID. Tanpa 07, pegawai baru disinkronkan manual dengan
-`select private.d3_reconcile_b2_employee_sources();`.
+06 menambah relasi ke tabel MID sehingga perlu izin MID. Dengan 07 terpasang, akun baru di `b2_register` otomatis menjadi
+pegawai D3. Akun lama yang belum tersambung bisa disinkronkan dengan `select private.d3_reconcile_b2_employee_sources();`.
 
 ### Menjalankan migrasi ke Neon
 
-1. Di console Neon, buat branch dari `main` sebagai titik pulih (**Branches → Create branch**).
-2. Ambil connection string versi **direct** (host tanpa `-pooler`) dari **Connect**. Jangan simpan di file yang ikut Git.
+1. Di console Neon, buat branch dari `main` sebagai titik pulih (Branches → Create branch).
+2. Ambil connection string versi direct (host tanpa `-pooler`) dari menu Connect. Jangan simpan di file yang ikut Git.
 3. Jalankan file berikutnya satu per satu:
    ```bash
    psql "$NEON_DIRECT_URL" -v ON_ERROR_STOP=1 -f database/neon/06_relasi_ke_b2_register.sql
@@ -412,7 +409,7 @@ Versi Neon membaca dan menulis database lewat Prisma 7 (`@prisma/adapter-pg`). P
 - Schema ada di `prisma/schema/` (`d3.prisma` untuk tabel D3, `shared-b2.prisma` untuk `b2_register` milik MID yang hanya dibaca).
 - `npm ci` otomatis menjalankan `prisma generate`; client ditulis ke `lib/generated/prisma` dan tidak di-commit.
 - Semua penulisan lewat `withActor(account, ...)` supaya trigger audit tahu pelakunya.
-- **Jangan jalankan `prisma migrate`, `prisma db push`, atau `prisma init` ke Neon.** Database dipakai bersama, dan Prisma
+- Jangan jalankan `prisma migrate`, `prisma db push`, atau `prisma init` ke Neon. Database dipakai bersama, dan Prisma
   tidak mengenal trigger, fungsi, check constraint, dan schema `private`, sehingga perintah itu bisa menghapus objek yang
   tidak ada di schema.
 - Kalau tabel perlu diubah: tulis file SQL baru di `database/neon/`, uji di simulasi, review, jalankan di Neon dengan psql,
