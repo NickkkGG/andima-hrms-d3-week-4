@@ -63,7 +63,7 @@ export default function EmployeeSyncHistory({ events }: { events: EmployeeSyncHi
   const copy = language === "id" ? { title: "Riwayat sinkronisasi pegawai", description: "Data baru dari registrasi B2 dengan status PROVISIONED disinkronkan otomatis.", empty: "Belum ada riwayat sinkronisasi." } : { title: "Employee synchronization history", description: "New B2 registration data with PROVISIONED status is synchronized automatically.", empty: "No synchronization history yet." };
   return (
     <>
-    <button type="button" onClick={() => dialog.current?.showModal()} className="mt-5 rounded-xl border border-slate-200 bg-white px-5 py-4 text-sm font-bold text-blue-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-blue-600">{copy.title}</button>
+    <button type="button" onClick={() => dialog.current?.showModal()} className="shrink-0 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-blue-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-blue-600">{copy.title}</button>
     <dialog ref={dialog} aria-labelledby="sync-history-title" className="m-auto max-h-[85vh] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-xl backdrop:bg-slate-900/50 sm:p-6">
     <section>
       <div>

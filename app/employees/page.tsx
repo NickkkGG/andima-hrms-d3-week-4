@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import EmployeeSyncHistory from "@/components/EmployeeSyncHistory";
 import EmployeeTable from "@/components/EmployeeTable";
+import { EMPLOYEE_NAME_MAX_LENGTH, exceedsEmployeeFieldLimit, hasValidEmployeeNameFormat, isValidIndonesianPhone } from "@/utils/employee-profile-validation";
 import HrmsShell from "@/components/hrms/HrmsShell";
 import type { EmployeeListItem } from "@/types/employee";
 import { getD3AppRole } from "@/utils/employee-access";
@@ -24,6 +25,7 @@ interface B2EmployeeDirectoryRow {
   employee_id: string | null;
   full_name: string | null;
   email: string | null;
+  phone?: string | null;
   employment_status: string | null;
   position_id: string | null;
   departement_id: string | null;
@@ -82,7 +84,7 @@ export default async function EmployeesPage() {
   const [employeesResult, positionsResult, departmentsResult, hiddenEmployeesResult, sourcesResult, eventsResult] = await Promise.all([
     supabase
       .from("b2_register")
-      .select("id, employee_id, full_name, email, employment_status, position_id, departement_id, created_at, is_active")
+      .select(userRole === "HR" ? "id, employee_id, full_name, email, phone, employment_status, position_id, departement_id, created_at, is_active" : "id, employee_id, full_name, email, employment_status, position_id, departement_id, created_at, is_active")
       .eq("is_active", true)
       .order("employee_id", { ascending: true })
       .returns<B2EmployeeDirectoryRow[]>(),
@@ -160,23 +162,24 @@ export default async function EmployeesPage() {
   return (
     <HrmsShell userEmail={user.email} userRole={userRole}>
       <section className={shellContentClass}>
-        <header className="mb-6 flex items-start justify-between gap-4">
+        <header className="mb-6 flex flex-col items-start justify-between gap-4 sm:flex-row">
           <div><h1 className={pageTitleClass.title}>{copy.directory}</h1><p className={`max-w-2xl ${pageTitleClass.subtitle}`}>{copy.description}</p></div>
+          {userRole === "HR" && <EmployeeSyncHistory events={eventsResult.data ?? []} />}
         </header>
+
 
         <div className={`flex min-h-[104px] items-center gap-4 px-5 py-4 sm:px-6 ${cardClass}`}>
           <span className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-blue-200 bg-blue-100 text-base font-bold text-blue-700">{profileInitials}</span>
           <div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><p className="truncate text-base font-bold leading-6 text-slate-900">{profileName}</p><span className={badgeClass("green")}>{copy.active}</span></div><p className="mt-1 text-xs font-semibold text-blue-700">{profileRole}</p></div>
         </div>
 
-        {userRole === "HR" && <EmployeeSyncHistory events={eventsResult.data ?? []} />}
 
         {employees.length === 0 ? (
           <div className="mt-5 rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-slate-500">
             <p className="text-base font-bold text-slate-900">{copy.noEmployees}</p><p className="mt-1 text-sm">{copy.noEmployeesDescription}</p>
           </div>
         ) : (
-          <EmployeeTable employees={employees} summary={{ total: employees.length, active: employees.filter((employee) => ["PERMANENT", "CONTRACT", "INTERN"].includes(employee.employment_status ?? "")).length, probation: employees.filter((employee) => employee.employment_status === "PROBATION").length, inactive: employees.filter((employee) => ["RESIGNED", "TERMINATED"].includes(employee.employment_status ?? "")).length }} />
+          <EmployeeTable employees={employees} reviewEmployeeIds={userRole === "HR" ? (data ?? []).filter((employee) => employee.employee_id && employees.some((visible) => visible.employee_id === employee.employee_id) && employee.full_name && (!hasValidEmployeeNameFormat(employee.full_name) || exceedsEmployeeFieldLimit(employee.full_name, EMPLOYEE_NAME_MAX_LENGTH) || Boolean(employee.phone && !isValidIndonesianPhone(employee.phone)))).map((employee) => employee.employee_id as string) : undefined} summary={{ total: employees.length, active: employees.filter((employee) => ["PERMANENT", "CONTRACT", "INTERN"].includes(employee.employment_status ?? "")).length, probation: employees.filter((employee) => employee.employment_status === "PROBATION").length, inactive: employees.filter((employee) => ["RESIGNED", "TERMINATED"].includes(employee.employment_status ?? "")).length }} />
         )}
       </section>
     </HrmsShell>

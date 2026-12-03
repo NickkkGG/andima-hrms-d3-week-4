@@ -143,9 +143,8 @@ export async function updateEmployeeProfile(b2RegisterId: string, input: Employe
   if (input.fullName !== current.full_name && (!hasValidEmployeeNameFormat(input.fullName) || exceedsEmployeeFieldLimit(input.fullName, EMPLOYEE_NAME_MAX_LENGTH))) return { errorCode: "NAME_FORMAT" };
   const email = employeeEmailForSave(input.email, current.email);
   if (!email) return { errorCode: "EMAIL_DOMAIN" };
-  if (email.trim().toLowerCase() !== (current.email ?? "").trim().toLowerCase()) return { errorCode: "EMAIL_CORRECTION_REQUIRED" };
   const { data, error } = await supabase.rpc("d3_update_b2_employee_profile", {
-    p_b2_register_id: b2RegisterId, p_full_name: input.fullName.trim(), p_email: email,
+    p_b2_register_id: b2RegisterId, p_full_name: input.fullName.trim(), p_email: current.email,
     p_phone: input.phone.trim() || null, p_position_id: input.positionId,
     p_department_id: input.departmentId, p_work_location: input.workLocation.trim(),
   }).maybeSingle().returns<{ employee_id: string }>();
@@ -163,8 +162,8 @@ export async function correctEmployeeEmail(b2RegisterId: string, oldEmail: strin
   // This dedicated RPC must atomically verify the B2-to-Auth mapping, check
   // duplicates, update all linked records, and audit the result. Never fall
   // back to the profile RPC when the database has not installed it.
-  const { data, error } = await supabase.rpc("d3_correct_employee_email", {
-    p_b2_register_id: b2RegisterId, p_expected_old_email: oldEmail, p_new_email: email,
+  const { data, error } = await supabase.rpc("d3_update_contact_email", {
+    p_b2_register_id: b2RegisterId, p_email: email,
   }).maybeSingle().returns<{ employee_id: string }>();
   if (error || !data) {
     if (error?.code === "PGRST202" || error?.code === "42883") return { errorCode: "EMAIL_CORRECTION_UNAVAILABLE" };

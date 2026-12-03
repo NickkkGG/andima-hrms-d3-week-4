@@ -191,13 +191,17 @@ export default async function EditEmployeePage({ params }: EditEmployeePageProps
     );
   }
 
+  const { data: contact } = d3Employee?.id
+    ? await supabase.from("d3_employee").select("contact_email").eq("id", d3Employee.id).maybeSingle().returns<{ contact_email: string | null }>()
+    : { data: null };
+
   const employee: EmployeeProfile = {
     id: d3Employee.id,
     b2_register_id: b2Employee.id,
     d3_employee_id: d3Employee.id,
     employee_id: b2Employee.employee_id,
     full_name: b2Employee.full_name,
-    email: b2Employee.email,
+    email: contact?.contact_email ?? b2Employee.email,
     phone: b2Employee.phone,
     identity_type: d3Employee.identity_type,
     identity_number: d3Employee.identity_number,
@@ -294,7 +298,6 @@ export default async function EditEmployeePage({ params }: EditEmployeePageProps
           employee={employee}
           departments={departmentsResult.data}
           positions={positionsResult.data}
-          canCorrectEmail={userRole === "HR"}
         />
       </section>
     </HrmsShell>

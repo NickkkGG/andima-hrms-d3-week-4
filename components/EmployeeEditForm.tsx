@@ -17,7 +17,6 @@ interface EmployeeEditFormProps {
   employee: EmployeeProfile;
   departments: DepartmentOption[];
   positions: PositionOption[];
-  canCorrectEmail: boolean;
 }
 
 interface EmployeeEditFormState {
@@ -82,7 +81,7 @@ function ValidationChecklist({ id, requirements }: { id: string; requirements: V
   );
 }
 
-export default function EmployeeEditForm({ employee, departments, positions, canCorrectEmail }: EmployeeEditFormProps) {
+export default function EmployeeEditForm({ employee, departments, positions }: EmployeeEditFormProps) {
   const { language, t } = useLanguage();
   const copy = language === "id" ? { basic: "Data dasar", basicDescription: "Data identitas dan kontak pegawai.", name: "Nama pegawai", fromB2: "Data dari registrasi B2, tidak dapat diubah.", phone: "Nomor telepon", joinDate: "Tanggal bergabung", work: "Informasi pekerjaan", workDescription: "Departemen dan posisi mengikuti master data yang tersedia.", department: "Departemen", position: "Posisi", location: "Lokasi kerja", selectDepartment: "Pilih departemen", selectPosition: "Pilih posisi", chooseDepartment: "Pilih departemen terlebih dahulu", cancel: "Batal", saveChanges: "Simpan perubahan", unsaved: "Perubahan yang belum disimpan akan hilang. Lanjutkan?", nameRequired: "Nama lengkap wajib diisi.", nameInvalid: "Nama pegawai harus mengandung setidaknya satu huruf.", phoneInvalid: "Nomor telepon harus memakai format Indonesia yang valid, misalnya 0812-3456-7890 atau +62 812 3456 7890.", emailRequired: "Email wajib diisi.", emailInvalid: "Format email tidak valid.", departmentRequired: "Departemen wajib dipilih.", positionRequired: "Posisi wajib dipilih.", locationRequired: "Lokasi kerja wajib diisi.", mismatch: "Posisi yang dipilih tidak sesuai dengan departemen.", unauthorized: "Anda tidak memiliki izin untuk mengubah data pegawai.", duplicateEmail: "Email sudah digunakan.", profileInvalid: "Data profil tidak valid. Periksa nama dan nomor telepon.", updateFailed: "Profil pegawai belum dapat diperbarui. Silakan coba lagi.", success: "Profil pegawai berhasil diperbarui. Mengarahkan ke profil pegawai..." } : { basic: "Basic information", basicDescription: "Employee identity and contact data.", name: "Employee name", fromB2: "Data from B2 registration cannot be changed.", phone: "Phone number", joinDate: "Join date", work: "Work information", workDescription: "Department and position follow the available master data.", department: "Department", position: "Position", location: "Work location", selectDepartment: "Select department", selectPosition: "Select position", chooseDepartment: "Select a department first", cancel: "Cancel", saveChanges: "Save changes", unsaved: "Your unsaved changes will be lost. Continue?", nameRequired: "Full name is required.", nameInvalid: "Employee name must contain at least one letter.", phoneInvalid: "Phone number must use a valid Indonesian format, for example 0812-3456-7890 or +62 812 3456 7890.", emailRequired: "Email is required.", emailInvalid: "Invalid email format.", departmentRequired: "Department is required.", positionRequired: "Position is required.", locationRequired: "Work location is required.", mismatch: "The selected position does not belong to the selected department.", unauthorized: "You do not have permission to edit employee data.", duplicateEmail: "Email is already in use.", profileInvalid: "Profile data is invalid. Check the employee name and phone number.", updateFailed: "Employee profile could not be updated. Please try again.", success: "Employee profile updated successfully. Redirecting to the employee profile..." };
   const validationCopy = language === "id"
@@ -350,7 +349,7 @@ export default function EmployeeEditForm({ employee, departments, positions, can
             <label className="block"><span className={labelClass}>{language === "id" ? "ID Pegawai" : "Employee ID"}</span><input className={fieldClassName(false)} value={employee.employee_id} disabled /><span className="mt-1 block text-xs font-normal text-slate-500">{copy.fromB2}</span></label>
             <div>
               <EmployeeEmailField id="employee-email" value={formData.email} existingEmail={employee.email} language={language} readOnly onChange={() => {}} />
-              {canCorrectEmail && <EmployeeEmailCorrection b2RegisterId={employee.b2_register_id} currentEmail={formData.email} language={language} onCorrected={(value) => updateField("email", value)} />}
+              <EmployeeEmailCorrection b2RegisterId={employee.b2_register_id} currentEmail={formData.email} language={language} onCorrected={(email) => setFormData((current) => ({ ...current, email }))} />
             </div>
             <label className="block">
               <span className={labelClass}>{copy.phone}</span>

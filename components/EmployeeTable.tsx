@@ -3,7 +3,7 @@
 import { SEARCH_MAX_LENGTH } from "@/lib/input-limits";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ArrowRight, Search } from "lucide-react";
+import { AlertCircle, ArrowRight, Search } from "lucide-react";
 import HrmsStatusPill from "@/components/hrms/HrmsStatusPill";
 import TablePagination, { DEFAULT_TABLE_PAGE_SIZE } from "@/components/hrms/TablePagination";
 import { useStableTableHeight } from "@/components/hrms/useStableTableHeight";
@@ -13,6 +13,7 @@ import type { EmployeeListItem } from "@/types/employee";
 
 interface EmployeeTableProps {
   employees: EmployeeListItem[];
+  reviewEmployeeIds?: string[];
   summary?: { total: number; active: number; probation: number; inactive: number };
 }
 
@@ -25,7 +26,7 @@ function initials(fullName: string) {
     .join("") || "EP";
 }
 
-export default function EmployeeTable({ employees, summary }: EmployeeTableProps) {
+export default function EmployeeTable({ employees, summary, reviewEmployeeIds }: EmployeeTableProps) {
   const { language } = useLanguage();
   const copy = language === "id" ? { all: "Semua pegawai", total: "Total pegawai", active: "Aktif", probation: "Masa percobaan", inactive: "Tidak aktif", searchLabel: "Cari pegawai", searchPlaceholder: "Cari nama, ID pegawai, departemen, atau posisi", filter: "Filter departemen", noResult: "Tidak ada pegawai yang sesuai dengan pencarian atau departemen ini.", positionMissing: "Posisi belum tersedia", viewProfile: "Lihat profil" } : { all: "All employees", total: "Total employees", active: "Active", probation: "Probation", inactive: "Inactive", searchLabel: "Search employees", searchPlaceholder: "Search by name, employee ID, department, or position", filter: "Department filter", noResult: "No employees match this search or department.", positionMissing: "Position not available", viewProfile: "View profile" };
   const departments = useMemo(
@@ -33,12 +34,14 @@ export default function EmployeeTable({ employees, summary }: EmployeeTableProps
     [employees]
   );
   const [selectedDepartment, setSelectedDepartment] = useState("__all__");
+  const [reviewOnly, setReviewOnly] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState<number>(DEFAULT_TABLE_PAGE_SIZE);
   const visibleEmployees = useMemo(() => {
     const normalizedQuery = searchQuery.trim().toLowerCase();
     return employees.filter((employee) => {
+      if (reviewOnly && !reviewEmployeeIds?.includes(employee.employee_id)) return false;
       const isInDepartment = selectedDepartment === "__all__" || employee.department_name === selectedDepartment;
       if (!isInDepartment) return false;
       if (!normalizedQuery) return true;
@@ -47,7 +50,7 @@ export default function EmployeeTable({ employees, summary }: EmployeeTableProps
         .filter((value): value is string => Boolean(value))
         .some((value) => value.toLowerCase().includes(normalizedQuery));
     });
-  }, [employees, searchQuery, selectedDepartment]);
+  }, [employees, searchQuery, selectedDepartment, reviewOnly, reviewEmployeeIds]);
   const totalPages = Math.max(1, Math.ceil(visibleEmployees.length / pageSize));
   const currentPage = Math.min(page, totalPages);
   const paginatedEmployees = visibleEmployees.slice((currentPage - 1) * pageSize, currentPage * pageSize);
@@ -69,6 +72,7 @@ export default function EmployeeTable({ employees, summary }: EmployeeTableProps
         />
       </label>
       <div className={segmentedClass.group} aria-label={copy.filter}>
+        {reviewEmployeeIds && <button type="button" aria-pressed={reviewOnly} onClick={() => { setReviewOnly((current) => !current); setPage(1); }} className={`${segmentedClass.item} ${reviewOnly ? segmentedClass.active : segmentedClass.idle}`}>{language === "id" ? "Perlu ditinjau" : "Needs review"} ({reviewEmployeeIds.length})</button>}
         {["__all__", ...departments].map((department) => {
           const isSelected = selectedDepartment === department;
 
@@ -102,6 +106,7 @@ export default function EmployeeTable({ employees, summary }: EmployeeTableProps
                 <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-sm font-bold text-blue-700">{initials(employee.full_name)}</span>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-start justify-between gap-2"><h2 title={employee.full_name} className="min-w-0 truncate text-sm font-bold leading-5 text-slate-900 transition group-hover:text-blue-700">{employee.full_name}</h2><HrmsStatusPill value={employee.employment_status} /></div>
+                  {reviewEmployeeIds?.includes(employee.employee_id) && <span className="mt-1 inline-flex items-center gap-1 rounded-full border border-red-200 bg-red-50 px-2 py-0.5 text-xs font-semibold text-red-700"><AlertCircle size={13} aria-hidden="true" />{language === "id" ? "Perlu ditinjau" : "Needs review"}</span>}
                   <p title={[employee.position_title, employee.department_name].filter(Boolean).join(" · ") || undefined} className="mt-0.5 truncate text-[11px] font-medium leading-4 text-slate-500">{[employee.position_title, employee.department_name].filter(Boolean).join(" · ") || copy.positionMissing}</p>
                   <div className="mt-3 flex items-center justify-between gap-2"><p className="text-xs font-bold tracking-[0.08em] text-slate-700">{employee.employee_id}</p><span className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700">{copy.viewProfile}<ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" /></span></div>
                 </div>

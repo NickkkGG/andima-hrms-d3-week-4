@@ -15,7 +15,7 @@ interface Props {
 
 export default function EmployeeEmailCorrection({ b2RegisterId, currentEmail, language, onCorrected }: Props) {
   const router = useRouter();
-  const [stage, setStage] = useState<"closed" | "edit" | "confirm">("closed");
+  const [stage, setStage] = useState<"closed" | "edit">("closed");
   const [value, setValue] = useState("");
   const [message, setMessage] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
@@ -62,12 +62,11 @@ export default function EmployeeEmailCorrection({ b2RegisterId, currentEmail, la
         <section className="space-y-3 rounded-xl border border-blue-200 bg-blue-50/40 p-4" aria-label={id ? "Perbaiki email pegawai" : "Correct employee email"}>
           <p className="break-all text-sm text-slate-700">{id ? "Email saat ini" : "Current email"}: <strong>{currentEmail}</strong></p>
           <EmployeeEmailField id="correct-employee-email" value={value} language={language} onChange={(next) => { setValue(next); setMessage(null); setStage("edit"); }} />
-          <p className="text-sm text-amber-800">{id ? "Perubahan ini dapat memengaruhi email login. Pastikan alamat baru benar dan dapat diakses pegawai." : "This change may affect the login email. Make sure the employee can access the new address."}</p>
+          <p className="text-sm text-amber-800">{id ? "Email ini digunakan sebagai kontak profil. Email login tidak berubah." : "This updates the profile contact email. The login email will not change."}</p>
           <p className="text-xs text-slate-600">{id ? "Koreksi email disimpan terpisah dari perubahan profil lainnya." : "Email corrections are saved separately from other profile changes."}</p>
-          {stage === "confirm" && email && <p className="break-all text-sm font-medium text-slate-800">{id ? "Konfirmasi perubahan" : "Confirm change"}: {currentEmail} → {email}</p>}
           <div className="flex flex-wrap gap-3">
             <button type="button" disabled={busy} className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold" onClick={() => { setStage("closed"); setValue(""); setMessage(null); }}>{id ? "Batal" : "Cancel"}</button>
-            {stage === "edit" ? <button type="button" disabled={!email || busy} className="rounded-lg bg-blue-700 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50" onClick={() => { if (email?.toLowerCase() === currentEmail.trim().toLowerCase()) { setMessage(id ? "Email baru sama dengan email lama." : "The new email is the same as the current email."); return; } setMessage(null); setStage("confirm"); }}>{id ? "Tinjau perubahan" : "Review change"}</button> : <button type="button" disabled={busy} className="rounded-lg bg-blue-700 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50" onClick={confirmCorrection}>{busy ? (id ? "Menyimpan…" : "Saving…") : (id ? "Konfirmasi dan simpan" : "Confirm and save")}</button>}
+            <button type="button" disabled={!email || busy} className="rounded-lg bg-blue-700 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50" onClick={confirmCorrection}>{busy ? (id ? "Menyimpan…" : "Saving…") : (id ? "Simpan email" : "Save email")}</button>
           </div>
         </section>
       )}
