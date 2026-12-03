@@ -295,6 +295,7 @@ export default async function EditEmployeePage({ params }: EditEmployeePageProps
           employee={employee}
           departments={departmentsResult.data}
           positions={positionsResult.data}
+          canCorrectEmail={userRole === "HR"}
         />
       </section>
     </HrmsShell>

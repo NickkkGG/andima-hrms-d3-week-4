@@ -96,7 +96,7 @@ export default function EmployeeTable({ employees, summary }: EmployeeTableProps
               <div className="flex items-start gap-3">
                 <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-sm font-bold text-blue-700">{initials(employee.full_name)}</span>
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-start justify-between gap-2"><h2 className="truncate text-sm font-bold leading-5 text-slate-900 transition group-hover:text-blue-700">{employee.full_name}</h2><HrmsStatusPill value={employee.employment_status} /></div>
+                  <div className="flex items-start justify-between gap-2"><h2 className="min-w-0 truncate text-sm font-bold leading-5 text-slate-900 transition group-hover:text-blue-700">{employee.full_name}</h2><HrmsStatusPill value={employee.employment_status} /></div>
                   <p className="mt-0.5 truncate text-[11px] font-medium leading-4 text-slate-500">{[employee.position_title, employee.department_name].filter(Boolean).join(" · ") || copy.positionMissing}</p>
                   <div className="mt-3 flex items-center justify-between gap-2"><p className="text-xs font-bold tracking-[0.08em] text-slate-700">{employee.employee_id}</p><span className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700">{copy.viewProfile}<ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" /></span></div>
                 </div>

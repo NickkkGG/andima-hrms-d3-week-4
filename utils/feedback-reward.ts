@@ -105,14 +105,15 @@ export async function getEmployeeOptions(): Promise<EmployeeIdentity[]> {
 export async function getOverview(params: SearchParams = {}) {
   const { supabase } = await getFeedbackContext();
   const b2EmployeeIds = await getB2EmployeeIds(supabase);
-  const pageSize = 3;
+  const feedbackPageSize = 10;
+  const rewardPageSize = 3;
   const feedbackPage = Math.max(1, Math.min(100000, Number.parseInt(param(params, "feedback_page"), 10) || 1));
   const rewardPage = Math.max(1, Math.min(100000, Number.parseInt(param(params, "reward_page"), 10) || 1));
   const emptyFollowUps = { NEW: 0, READ: 0, IN_PROGRESS: 0, SUBMITTED: 0 };
-  if (!b2EmployeeIds.length) return { feedback: [], rewards: [], feedbackCount: 0, rewardCount: 0, followUps: emptyFollowUps, feedbackPage, rewardPage, pageSize };
+  if (!b2EmployeeIds.length) return { feedback: [], rewards: [], feedbackCount: 0, rewardCount: 0, followUps: emptyFollowUps, feedbackPage, rewardPage, feedbackPageSize, rewardPageSize };
   const [feedback, rewards, newFeedback, readFeedback, inProgressFeedback, submittedRewards] = await Promise.all([
-    supabase.from("d3_employee_feedback").select(feedbackFields, { count: "exact" }).in("employee_id", b2EmployeeIds).order("date", { ascending: false }).order("id", { ascending: false }).range((feedbackPage - 1) * pageSize, feedbackPage * pageSize - 1).returns<Feedback[]>(),
-    supabase.from("d3_employee_rewards").select(rewardFields, { count: "exact" }).in("employee_id", b2EmployeeIds).order("date", { ascending: false }).order("id", { ascending: false }).range((rewardPage - 1) * pageSize, rewardPage * pageSize - 1).returns<Reward[]>(),
+    supabase.from("d3_employee_feedback").select(feedbackFields, { count: "exact" }).in("employee_id", b2EmployeeIds).order("date", { ascending: false }).order("id", { ascending: false }).range((feedbackPage - 1) * feedbackPageSize, feedbackPage * feedbackPageSize - 1).returns<Feedback[]>(),
+    supabase.from("d3_employee_rewards").select(rewardFields, { count: "exact" }).in("employee_id", b2EmployeeIds).order("date", { ascending: false }).order("id", { ascending: false }).range((rewardPage - 1) * rewardPageSize, rewardPage * rewardPageSize - 1).returns<Reward[]>(),
     supabase.from("d3_employee_feedback").select("id", { count: "exact", head: true }).in("employee_id", b2EmployeeIds).eq("follow_up_status", "NEW"),
     supabase.from("d3_employee_feedback").select("id", { count: "exact", head: true }).in("employee_id", b2EmployeeIds).eq("follow_up_status", "READ"),
     supabase.from("d3_employee_feedback").select("id", { count: "exact", head: true }).in("employee_id", b2EmployeeIds).eq("follow_up_status", "IN_PROGRESS"),
@@ -124,7 +125,7 @@ export async function getOverview(params: SearchParams = {}) {
     if (result.error) queryError("follow-up counts", result.error);
   }
   const followUps = { NEW: newFeedback.count ?? 0, READ: readFeedback.count ?? 0, IN_PROGRESS: inProgressFeedback.count ?? 0, SUBMITTED: submittedRewards.count ?? 0 };
-  return { feedback: feedback.data ?? [], rewards: rewards.data ?? [], feedbackCount: feedback.count ?? 0, rewardCount: rewards.count ?? 0, followUps, feedbackPage, rewardPage, pageSize };
+  return { feedback: feedback.data ?? [], rewards: rewards.data ?? [], feedbackCount: feedback.count ?? 0, rewardCount: rewards.count ?? 0, followUps, feedbackPage, rewardPage, feedbackPageSize, rewardPageSize };
 }
 
 export async function getRecords(kind: "feedback" | "reward", params: SearchParams) {
