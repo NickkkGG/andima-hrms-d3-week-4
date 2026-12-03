@@ -95,25 +95,33 @@ export default function HeaderAccount() {
     };
   }, []);
 
-  // Account chip from the class design system: 32px initials circle, name and
-  // role. Not clickable; logout lives in the sidebar.
+  // Account chip as in the combined app's navbar (Andima CRM week9): blue
+  // circle with the first initial, name and role. Not clickable; logout lives
+  // in the sidebar.
   if (!account) {
     return (
       <div className="flex items-center gap-2.5">
-        <SkeletonBlock className="size-8 rounded-full" />
+        <SkeletonBlock className="size-[34px] rounded-full" />
         <div className="hidden space-y-1.5 sm:block"><SkeletonBlock className="h-3 w-24" /><SkeletonBlock className="h-2.5 w-14" /></div>
       </div>
     );
   }
 
+  const displayName = account.name ?? t("hrmsUser");
+  const role = roleLabel(account.appRole, t);
+
   return (
-    <div className="flex items-center gap-2.5">
-      <span className="flex size-8 shrink-0 select-none items-center justify-center rounded-full border border-[#BFDBFE] bg-[#DBEAFE] text-[13px] font-semibold text-[#121B2E]">
-        {account.initials}
-      </span>
-      <div className="hidden min-w-0 flex-col text-left leading-tight sm:flex">
-        <span className="max-w-36 truncate text-[12px] font-bold tracking-[-0.01em] text-[#121B2E]">{account.name ?? t("hrmsUser")}</span>
-        <span className="mt-0.5 max-w-36 truncate text-[10.5px] font-normal text-[#64748B]">{roleLabel(account.appRole, t)}</span>
+    <div className="flex items-center gap-2 sm:gap-2.5">
+      <div
+        aria-hidden="true"
+        title={`${displayName} (${role})`}
+        className="flex size-[34px] shrink-0 select-none items-center justify-center rounded-full bg-[#1565d8] text-[13px] font-bold text-white shadow-xs"
+      >
+        {account.initials.charAt(0)}
+      </div>
+      <div className="hidden flex-col text-left leading-tight sm:flex">
+        <span className="max-w-[180px] truncate text-[13px] font-semibold leading-tight text-slate-900">{displayName}</span>
+        <span className="text-[11px] font-normal text-slate-400">{role}</span>
       </div>
     </div>
   );

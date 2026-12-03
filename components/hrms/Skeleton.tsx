@@ -106,11 +106,11 @@ export function SkeletonPanel() {
 // The sticky top bar (breadcrumb + account), for pages whose own header is not
 // rendered yet.
 export function SkeletonTopBar() {
-  // Same 58px height and layout as components/AppHeader.tsx.
+  // Same 58px height and layout as components/AppNavbar.tsx (combined app navbar).
   return (
-    <div className="sticky top-0 z-20 flex h-[58px] items-center justify-between border-b border-[#E2E8F0] bg-white px-3.5 sm:pr-4" aria-hidden="true">
-      <div className="flex items-center gap-4"><SkeletonBlock className="size-7 rounded-[6px]" /><SkeletonBlock className="h-3.5 w-24" /><SkeletonBlock className="hidden h-3 w-40 md:block" /></div>
-      <div className="flex items-center gap-4"><SkeletonBlock className="h-6 w-16 rounded-lg" /><SkeletonBlock className="size-6 rounded-lg" /><SkeletonBlock className="size-8 rounded-full" /><SkeletonBlock className="hidden h-3 w-20 sm:block" /></div>
+    <div className="sticky top-0 z-30 flex h-[58px] items-center justify-between border-b border-slate-200 bg-white px-3 shadow-2xs sm:px-6" aria-hidden="true">
+      <div className="flex items-center gap-3"><SkeletonBlock className="size-[36px] rounded-[8px]" /><SkeletonBlock className="hidden h-3.5 w-24 md:block" /><SkeletonBlock className="h-3 w-40" /></div>
+      <div className="flex items-center gap-3.5"><SkeletonBlock className="h-6 w-16 rounded-full" /><SkeletonBlock className="size-6 rounded-lg" /><SkeletonBlock className="size-[34px] rounded-full" /><SkeletonBlock className="hidden h-3 w-20 sm:block" /></div>
     </div>
   );
 }

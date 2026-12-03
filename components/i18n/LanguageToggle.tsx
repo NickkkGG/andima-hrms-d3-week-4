@@ -18,7 +18,7 @@ export default function LanguageToggle() {
     <div
       role="group"
       aria-label={t("language")}
-      className="flex shrink-0 items-center rounded-lg border border-slate-200 bg-slate-100/80 p-0.5 text-xs font-semibold"
+      className="inline-flex shrink-0 items-center rounded-full border border-[#e2e8f0] bg-[#f1f5f9] p-[3px] text-[12px] font-medium"
     >
       {options.map((option) => {
         const isActive = language === option.value;
@@ -29,8 +29,8 @@ export default function LanguageToggle() {
             onClick={() => setLanguage(option.value)}
             aria-pressed={isActive}
             title={t(option.nameKey)}
-            className={`cursor-pointer rounded-md px-2 py-0.5 text-[11px] transition-colors ${
-              isActive ? "bg-white font-bold text-blue-700 shadow-xs" : "text-slate-500 hover:text-slate-800"
+            className={`cursor-pointer rounded-full px-[8px] py-[2px] text-[12px] font-medium transition-all ${
+              isActive ? "bg-white font-semibold text-[#191b22] shadow-2xs" : "text-[#424753] hover:text-[#191b22]"
             }`}
           >
             <span aria-hidden="true">{option.label}</span>
