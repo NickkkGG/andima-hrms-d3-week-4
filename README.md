@@ -1,10 +1,56 @@
+<div align="center">
+
 # Andima HRMS: Squad D3
 
-Aplikasi web HRMS bagian Squad D3 (Tribe HRMS) untuk PT Andima Transportindo. Dibuat untuk mata kuliah
-Proyek Integratif Solusi Digital, Universitas Atma Jaya Yogyakarta.
+Modul HRMS Squad D3 untuk PT Andima Transportindo: profil pegawai, absensi wajah, riwayat dan koreksi presensi,
+produktivitas, laporan dan tiket pegawai, serta feedback dan reward.
+
+[![Next.js](https://img.shields.io/badge/Next.js-16.4.6-000000?logo=nextdotjs&logoColor=white)](https://nextjs.org)
+[![React](https://img.shields.io/badge/React-19.2.8-61DAFB?logo=react&logoColor=black)](https://react.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.9.3-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL_17-3FCF8E?logo=supabase&logoColor=white)](https://supabase.com)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.3.3-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
+[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D20.9-339933?logo=nodedotjs&logoColor=white)](https://nodejs.org)
+
+</div>
+
+---
+
+## Daftar Isi
+
+- [Tentang Squad D3](#tentang-squad-d3)
+- [Fitur Utama](#fitur-utama)
+- [Tech Stack dan Versi Software](#tech-stack-dan-versi-software)
+- [Struktur Direktori](#struktur-direktori)
+- [Skema Database](#skema-database)
+- [Instalasi dan Pengembangan Lokal](#instalasi-dan-pengembangan-lokal)
+- [Menjalankan Aplikasi dan Verifikasi](#menjalankan-aplikasi-dan-verifikasi)
+- [Deploy dengan Nginx](#deploy-dengan-nginx)
+- [Migrasi ke Neon](#migrasi-ke-neon)
+- [Masalah yang Sering Muncul](#masalah-yang-sering-muncul)
+- [Aturan Branch dan Commit](#aturan-branch-dan-commit)
+
+---
+
+## Tentang Squad D3
+
+Squad D3 adalah bagian dari Tribe HRMS pada proyek Andima HRMS (mata kuliah Proyek Integratif Solusi Digital,
+Universitas Atma Jaya Yogyakarta). Aplikasi ini dibangun dengan Next.js App Router dan Supabase. Login dan registrasi
+akun dikelola tim MID lewat tabel `b2_register`; Squad D3 memakai akun tersebut dan tidak membuat akun sendiri.
+
+Repository ini punya dua versi aplikasi:
+
+| Branch | Database | Status |
+| :--- | :--- | :--- |
+| `D3-revision-done` (branch ini) | Supabase (PostgreSQL 17.6) lewat `@supabase/supabase-js` | Versi utama, sudah memuat perbaikan hasil QA |
+| `D3-neon-version` | Neon (PostgreSQL 18.7) lewat Prisma 7 | Versi migrasi, dipakai setelah login MID versi Neon siap |
+
+---
+
+## Fitur Utama
 
 | Modul | Halaman | Pengguna |
-|---|---|---|
+| :--- | :--- | :--- |
 | Employee Profile Management | `/employee-profile`, `/employees` | Pegawai (profil sendiri), HR (semua pegawai) |
 | Face Biometric Attendance | `/biometric-enrollment`, `/face-biometric-attendance` | Semua pegawai |
 | Attendance History & Correction | `/attendance` | Pegawai, Manajer, HR |
@@ -12,21 +58,49 @@ Proyek Integratif Solusi Digital, Universitas Atma Jaya Yogyakarta.
 | Employee Report & Ticket | `/employee-report-ticket` | Pegawai (lapor), HR (tindak lanjut) |
 | Feedback & Reward | `/feedback-reward` | Manajer, HR, Manajemen, Pegawai |
 
-Login dan registrasi akun dikerjakan tim MID (tabel `b2_register`). Squad D3 memakai akun itu, tidak membuatnya.
+### 1. Employee Profile Management
+- Direktori pegawai yang disinkronkan otomatis dari registrasi B2, lengkap dengan riwayat sinkronisasi.
+- Profil 360 per pegawai: data kerja, kehadiran, feedback, reward, keahlian, dan sertifikasi.
+- HR dapat mengubah profil dan status kerja, serta menyembunyikan pegawai dari direktori tanpa menonaktifkan akunnya.
+- Pegawai dengan role Employee hanya dapat membuka profilnya sendiri.
 
-## Dua versi aplikasi
+### 2. Face Biometric Attendance
+- Registrasi wajah dengan pemeriksaan liveness (gerakan kepala) dan batas waktu 90 detik.
+- Clock in dan clock out dengan pencocokan wajah, liveness, dan lokasi GPS; batas waktu verifikasi 60 detik.
+- Pengenalan wajah berjalan di browser (`@vladmandic/human`). Yang disimpan adalah template angka (descriptor) dan
+  paling banyak 5 foto audit di storage privat.
 
-| Branch | Database | Status |
-|---|---|---|
-| `D3-revision-done` (branch ini) | Supabase (PostgreSQL 17.6) lewat `@supabase/supabase-js` | Versi utama, sudah memuat perbaikan hasil QA |
-| `D3-neon-version` | Neon (PostgreSQL 18.7) lewat Prisma 7 | Versi migrasi; dipakai setelah login MID versi Neon siap |
+### 3. Attendance History & Correction
+- Riwayat presensi per pegawai dengan peta lokasi clock in dan clock out.
+- Pengajuan koreksi (jam masuk, jam pulang, atau satu hari penuh) yang ditinjau dan disetujui HR.
+- Audit trail setiap perubahan dan penutupan periode (attendance closing) yang mengunci data lama.
 
-## Kebutuhan
+### 4. Attendance & Productivity
+- Ringkasan kehadiran, grafik rata-rata jam kerja harian, dan rata-rata jam kerja per pegawai.
+- Filter periode dan pencarian pegawai, beserta detail presensi dan lokasinya.
 
-### Software
+### 5. Employee Report & Ticket
+- Pegawai membuat laporan dengan kategori, waktu kejadian, dan lampiran gambar (JPEG, PNG, atau WebP).
+- HR mengatur status dan due date, menambah tindak lanjut, dan melihat riwayat lengkap setiap tiket.
+- Notifikasi tiket di header untuk perubahan status dan tindak lanjut baru.
+
+### 6. Feedback & Reward
+- Manajer dan HR memberi feedback dan reward kepada pegawai, dengan dashboard ringkasan.
+- Pegawai memperbarui status tindak lanjut feedback; setiap aksi tercatat di audit log dan dikirim sebagai notifikasi.
+
+### Fitur pendukung
+- Logout otomatis setelah tidak aktif, mengikuti zona waktu lokasi kerja pegawai.
+- Antarmuka dua bahasa (Indonesia dan Inggris) dengan format jam 24 jam.
+- Akses data dibatasi per role melalui Row Level Security (RLS) Supabase.
+
+---
+
+## Tech Stack dan Versi Software
+
+### Kebutuhan software
 
 | Software | Versi | Untuk apa |
-|---|---|---|
+| :--- | :--- | :--- |
 | Node.js | minimal 20.9 (syarat Next.js 16); disarankan 24 LTS (dipakai saat pengembangan: 24.22.0) | Menjalankan dan build aplikasi |
 | npm | 10 atau lebih baru (dipakai: 11.19.1); ikut terpasang bersama Node | Pasang dependensi. Pakai npm karena repo memakai `package-lock.json`; `pnpm-lock.yaml` tidak dipakai |
 | Git | 2.x | Ambil kode |
@@ -43,7 +117,7 @@ setiap ada push atau pull request ke `development`, `staging`, dan `main`.
 Versi di bawah adalah yang terkunci di `package-lock.json`. `npm ci` memasang persis versi ini.
 
 | Paket | Versi | Fungsi |
-|---|---|---|
+| :--- | :--- | :--- |
 | `next` | 16.4.6 | Framework (App Router, Turbopack) |
 | `react`, `react-dom` | 19.2.8 | UI |
 | `@supabase/supabase-js` | 2.117.2 | Client database dan Auth Supabase |
@@ -65,21 +139,65 @@ Tambahan di branch Neon (`D3-neon-version`): `prisma`, `@prisma/client`, `@prism
   wajah dibuka. Komputer pengguna perlu akses internet ke alamat itu.
 - Peta lokasi absensi memakai embed OpenStreetMap (`openstreetmap.org`).
 
-## Struktur folder
+---
+
+## Struktur Direktori
 
 ```text
-app/            Halaman dan route (Next.js App Router), satu folder per modul
-components/     Komponen UI (biometric/, attendance/, feedback-reward/, hrms/, i18n/, ui/)
-lib/            Teks dua bahasa (Indonesia/Inggris), label, notifikasi tiket
-utils/          Aturan akses, validasi, client Supabase (utils/supabase/)
-types/          Tipe data pegawai dan feedback/reward
-proxy.ts        Penjaga sesi di setiap request (pengganti middleware di Next.js 16)
-public/         Gambar dan file statis
-supabase/       Riwayat migrasi Supabase (44 file) dan uji SQL; sudah dijalankan di Supabase, jangan diulang
-scripts/        Skrip uji RLS dan logout otomatis untuk database Supabase
+squad_d3/
+├── app/                              # Halaman Next.js App Router, satu folder per modul
+│   ├── employee-profile/, employees/ # Profil pegawai dan direktori (detail, edit, status)
+│   ├── biometric-enrollment/         # Registrasi wajah
+│   ├── face-biometric-attendance/    # Clock in dan clock out dengan wajah
+│   ├── attendance/                   # Riwayat, koreksi, audit trail, attendance closing
+│   ├── attendance-productivity/      # Dashboard kehadiran dan produktivitas
+│   ├── employee-report-ticket/       # Laporan dan tiket pegawai
+│   ├── feedback-reward/              # Dashboard, feedback, reward, audit
+│   ├── login/, register/, auth/      # Halaman masuk dan registrasi (akun dari MID)
+│   └── layout.tsx                    # Root layout dan font
+├── components/
+│   ├── biometric/                    # FaceBiometricWorkspace (kamera, liveness, pencocokan)
+│   ├── attendance/                   # Peta lokasi presensi
+│   ├── feedback-reward/              # Form, daftar, dan panel tindak lanjut
+│   ├── hrms/                         # Shell halaman, skeleton, pagination, TimeSelect
+│   ├── i18n/                         # Penyedia bahasa dan tombol ID/EN
+│   └── ui/                           # Kelas gaya bersama (styles.ts)
+├── lib/                              # Teks dua bahasa, label, notifikasi tiket
+├── utils/                            # Aturan akses, validasi, client Supabase
+├── types/                            # Tipe data pegawai dan feedback/reward
+├── supabase/                         # 44 file migrasi Supabase dan uji SQL (sudah dijalankan)
+├── scripts/                          # Skrip uji RLS dan logout otomatis
+├── proxy.ts                          # Penjaga sesi di setiap request (pengganti middleware di Next.js 16)
+└── next.config.ts                    # Header keamanan dan konfigurasi Next.js
 ```
 
-## Menjalankan di laptop
+---
+
+## Skema Database
+
+Semua tabel Squad D3 memakai awalan `d3_`. Database Supabase dipakai bersama tribe lain, jadi Squad D3 hanya mengubah
+tabel `d3_*` dan schema `private`, dan setiap perubahan direview dulu.
+
+| Kelompok | Tabel |
+| :--- | :--- |
+| Pegawai dan organisasi | `d3_employee`, `d3_departments`, `d3_positions`, `d3_employee_reporting`, `d3_b2_employee_sources`, `d3_employee_sync_events`, `d3_employee_directory_hidden`, `d3_employee_skills`, `d3_employee_certifications`, `d3_competencies`, `d3_employee_audit_log`, `d3_user_access` |
+| Pemetaan ke D1 | `d3_d1_department_mappings`, `d3_d1_position_mappings` |
+| Biometrik | `d3_face_biometric_templates`, `d3_face_biometric_events` |
+| Presensi | `d3_attendances`, `d3_attendance_corrections`, `d3_attendance_closings`, `d3_attendance_audit_log` |
+| Tiket | `d3_tickets`, `d3_ticket_history`, `d3_ticket_followups`, `d3_ticket_attachments` |
+| Feedback dan reward | `d3_employee_feedback`, `d3_employee_rewards`, `d3_feedback_reward_audit_log`, `d3_feedback_reward_notifications` |
+| Sesi (schema `private`) | `d3_idle_sessions`, `d3_idle_logout_policy`, `d3_work_location_timezones` |
+| View | `d3_view_employee_360` |
+
+Struktur tabel, fungsi, trigger, dan aturan RLS tercatat di `supabase/migrations/` (44 file). Semuanya sudah dijalankan di
+project Supabase; jangan dijalankan ulang. File storage (foto audit wajah dan lampiran tiket) disimpan di bucket privat
+`d3-biometric-face-samples` dan `d3-ticket-attachments`.
+
+---
+
+## Instalasi dan Pengembangan Lokal
+
+### 1. Clone dan pasang dependensi
 
 ```bash
 git clone https://github.com/PISD-X-ANDIMA/Andima-HRMS.git
@@ -88,7 +206,9 @@ git checkout D3-revision-done
 npm ci
 ```
 
-Buat file `.env.local` di folder yang sama:
+### 2. Variabel lingkungan
+
+Buat file `.env.local` di root proyek:
 
 ```bash
 # Ambil dari Supabase Dashboard -> Project Settings -> API
@@ -96,7 +216,21 @@ NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<publishable key>
 ```
 
-Lalu:
+| Variabel | Wajib | Keterangan |
+| :--- | :---: | :--- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Ya | URL project Supabase |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Ya | Publishable key; aman dipakai di browser karena data dijaga RLS |
+
+- Simpan di `.env.local` (laptop) atau `.env.production.local` (server). Jangan di-commit; `.gitignore` sudah menutup `.env*`.
+- Nilai `NEXT_PUBLIC_*` ditanam ke hasil build. Kalau nilainya berubah, jalankan `npm run build` lagi.
+- Versi Neon memakai `DATABASE_URL` (connection string Neon versi pooled) dan tidak memakai variabel Supabase. Variabel itu
+  hanya dibaca di server, jadi jangan diberi awalan `NEXT_PUBLIC_`.
+
+---
+
+## Menjalankan Aplikasi dan Verifikasi
+
+### Mode pengembangan
 
 ```bash
 npm run dev
@@ -104,19 +238,7 @@ npm run dev
 
 Buka http://localhost:3000. Kamera dan lokasi boleh dipakai di `localhost` tanpa HTTPS.
 
-## Variabel lingkungan
-
-| Nama | Isi | Dari mana |
-|---|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | URL project Supabase | Supabase Dashboard → Project Settings → API |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Publishable key (aman dipakai di browser; data dijaga RLS) | Tempat yang sama |
-
-- Simpan di `.env.local` (laptop) atau `.env.production.local` (server). Jangan di-commit; `.gitignore` sudah menutup `.env*`.
-- Nilai `NEXT_PUBLIC_*` ditanam ke hasil build. Kalau nilainya berubah, jalankan `npm run build` lagi.
-- Versi Neon memakai `DATABASE_URL` (connection string Neon versi pooled dari console.neon.tech) dan tidak memakai variabel
-  Supabase. Variabel itu hanya dibaca di server, jadi jangan diberi awalan `NEXT_PUBLIC_`.
-
-## Build dan menjalankan versi produksi
+### Build dan mode produksi
 
 ```bash
 npm ci            # pasang dependensi persis sesuai package-lock.json
@@ -126,7 +248,21 @@ npm run start     # menyajikan di port 3000
 
 Ganti port dengan `PORT=3001 npm run start`. Di server, aplikasi dijalankan oleh systemd dan diakses lewat Nginx.
 
-## Menyajikan dengan Nginx
+### Lint, typecheck, dan pengujian
+
+```bash
+npm run lint
+npm run typecheck
+npm run build
+npm run test:rls:d3          # uji aturan akses profil pegawai (butuh koneksi database)
+npm run test:session-idle    # uji logout otomatis (butuh koneksi database)
+```
+
+Lint, typecheck, dan build juga dijalankan CI. Pull request yang gagal salah satunya jangan di-merge.
+
+---
+
+## Deploy dengan Nginx
 
 ```text
 Browser ──HTTPS 443──▶ Nginx ──HTTP 127.0.0.1:3000──▶ Next.js (systemd) ──▶ Supabase / Neon
@@ -289,15 +425,11 @@ Untuk kembali ke versi sebelumnya: `git checkout <commit-sebelumnya>`, lalu `npm
 | Log Nginx | `sudo tail -f /var/log/nginx/andima-hrms-d3.error.log` |
 | Config Nginx valid | `sudo nginx -t` |
 
-## Database dan migrasi
+---
 
-### Sekarang: Supabase
+## Migrasi ke Neon
 
-Struktur tabel, fungsi, dan aturan akses (RLS) versi Supabase tercatat di `supabase/migrations/` (44 file). Semua sudah
-dijalankan di project Supabase; jangan dijalankan ulang. Database dipakai bersama tribe lain, jadi Squad D3 hanya mengubah
-tabel `d3_*` dan schema `private`, dan setiap perubahan direview dulu.
-
-### Yang berubah saat pindah ke Neon
+### Yang berubah dari Supabase ke Neon
 
 | Bagian | Supabase | Neon |
 |---|---|---|
@@ -328,7 +460,7 @@ sendiri. Status di bawah sesuai kondisi Neon per 3 Desember 2026.
 06 menambah relasi ke tabel MID sehingga perlu izin MID. Dengan 07 terpasang, akun baru di `b2_register` otomatis menjadi
 pegawai D3. Akun lama yang belum tersambung bisa disinkronkan dengan `select private.d3_reconcile_b2_employee_sources();`.
 
-### Menjalankan migrasi ke Neon
+### Menjalankan migrasi
 
 1. Di console Neon, buat branch dari `main` sebagai titik pulih (Branches → Create branch).
 2. Ambil connection string versi direct (host tanpa `-pooler`) dari menu Connect. Jangan simpan di file yang ikut Git.
@@ -415,17 +547,9 @@ Versi Neon membaca dan menulis database lewat Prisma 7 (`@prisma/adapter-pg`). P
 - Kalau tabel perlu diubah: tulis file SQL baru di `database/neon/`, uji di simulasi, review, jalankan di Neon dengan psql,
   lalu `npx prisma db pull` dan `npx prisma generate`, dan commit SQL serta schema bersama-sama.
 
-## Cek sebelum push
+---
 
-```bash
-npm run lint
-npm run typecheck
-npm run build
-```
-
-Ketiganya juga dijalankan CI. Pull request yang gagal salah satunya jangan di-merge.
-
-## Masalah yang sering muncul
+## Masalah yang Sering Muncul
 
 | Gejala | Penyebab dan solusi |
 |---|---|
@@ -436,7 +560,9 @@ Ketiganya juga dijalankan CI. Pull request yang gagal salah satunya jangan di-me
 | `Port 3000 is already in use` | Ada proses lain di port itu. Hentikan, atau jalankan `PORT=3001 npm run start` |
 | Nginx menampilkan `502 Bad Gateway` | Aplikasi tidak jalan. Cek `sudo systemctl status andima-hrms-d3` dan `journalctl -u andima-hrms-d3 -n 100` |
 
-## Aturan branch dan commit
+---
+
+## Aturan Branch dan Commit
 
 - Buat branch sebelum push dengan format `[grup-nomeralur-namafitur]`, misalnya `D3-005-employee-report-ticket`
   (lihat `peraturan.txt`).
