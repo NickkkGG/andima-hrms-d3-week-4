@@ -8,7 +8,7 @@ import { createClient } from "@/utils/supabase/server";
 import { LocalizedText } from "@/components/i18n/LocalizedText";
 import { localizedCopy } from "@/lib/i18n-copy";
 import { pageMetadata } from "@/lib/page-metadata";
-import { badgeClass, cardClass, pageTitleClass } from "@/components/ui/styles";
+import { badgeClass, cardClass, pageTitleClass, shellContentClass } from "@/components/ui/styles";
 
 export const generateMetadata = () => pageMetadata("employeeDirectory");
 
@@ -159,7 +159,7 @@ export default async function EmployeesPage() {
 
   return (
     <HrmsShell userEmail={user.email} userRole={userRole}>
-      <section className="mx-auto w-full max-w-[1240px]">
+      <section className={shellContentClass}>
         <header className="mb-6 flex items-start justify-between gap-4">
           <div><p className={pageTitleClass.eyebrow}>{copy.eyebrow}</p><h1 className={`mt-1 ${pageTitleClass.title}`}>{copy.directory}</h1><p className={`max-w-2xl ${pageTitleClass.subtitle}`}>{copy.description}</p></div>
         </header>

@@ -17,7 +17,7 @@ import { LocalizedText } from "@/components/i18n/LocalizedText";
 import { bilingual, localizedCopy } from "@/lib/i18n-copy";
 import { pageMetadata } from "@/lib/page-metadata";
 import BackLink from "@/components/ui/BackLink";
-import { buttonClass, cardClass, pageTitleClass } from "@/components/ui/styles";
+import { buttonClass, cardClass, pageTitleClass, shellContentClass } from "@/components/ui/styles";
 
 export const generateMetadata = () => pageMetadata("employeeProfile");
 
@@ -370,7 +370,7 @@ export default async function EmployeeProfilePage({ params }: EmployeeProfilePag
 
   return (
     <HrmsShell userEmail={user.email} userRole={userRole}>
-      <section className="mx-auto max-w-[1240px] space-y-6 xl:space-y-7">
+      <section className={`${shellContentClass} space-y-6 xl:space-y-7`}>
         <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div>
             {userRole !== "EMPLOYEE" && <BackLink href="/employees">{copy.directory}</BackLink>}

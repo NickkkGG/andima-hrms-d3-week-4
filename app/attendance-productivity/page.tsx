@@ -16,7 +16,7 @@ import AppHeader from "@/components/AppHeader";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
 import LocationMapPreview from "@/components/attendance/LocationMapPreview";
 import TablePagination from "@/components/hrms/TablePagination";
-import { badgeClass, cardClass, inputClass, labelClass, pageTitleClass, searchInputClass, tableClass, type BadgeTone, pageBgClass } from "@/components/ui/styles";
+import { badgeClass, cardClass, inputClass, labelClass, pageTitleClass, searchInputClass, tableClass, type BadgeTone, pageBgClass, pageContainerClass } from "@/components/ui/styles";
 
 // Small caption above a card title or stat value.
 const cardEyebrowClass = "text-xs font-semibold text-slate-500";
@@ -393,8 +393,8 @@ export default function AttendanceProductivityPage() {
       <AppHeader pageTitle={t("attendanceProductivity")} />
 
       {/* PAGE TITLE */}
-      <section className="px-4 pt-6 sm:px-6">
-        <div className="mx-auto max-w-[1600px]">
+      <section className={`${pageContainerClass} pt-6`}>
+        <div>
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
             <div>
               <h1 className={pageTitleClass.title}>
@@ -479,7 +479,7 @@ export default function AttendanceProductivityPage() {
         </div>
       </section>
 
-      <main className="mx-auto max-w-[1600px] px-4 py-6 sm:px-6">
+      <main className={`${pageContainerClass} py-6`}>
         {/* SUMMARY CARDS */}
         <div className="grid grid-cols-2 gap-4 xl:grid-cols-5">
           {/* Total Data */}

@@ -1,4 +1,5 @@
 import HrmsShell from "@/components/hrms/HrmsShell";
+import { shellContentClass } from "@/components/ui/styles";
 import { getFeedbackContext } from "@/utils/feedback-reward";
 
 export default async function FeedbackRewardLayout({ children }: { children: React.ReactNode }) {
@@ -11,7 +12,7 @@ export default async function FeedbackRewardLayout({ children }: { children: Rea
       feedbackLoading
       contentClassName="bg-white px-4 py-6 sm:px-6 lg:px-8 lg:py-8"
     >
-      <div className="mx-auto w-full max-w-[1240px]">{children}</div>
+      <div className={shellContentClass}>{children}</div>
     </HrmsShell>
   );
 }
